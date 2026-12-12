@@ -10,7 +10,7 @@
 
 
 /* 手机端无侧边栏布局优化 */
-@media (max-width: 768px) {
+@media (width < 48rem) {
     .mobile-no-sidebar {
         display: block !important;
         width: 100% !important;

@@ -1,0 +1,12 @@
+---
+import GridLayout from "@layouts/grid.astro";
+import ContactList from "@components/contactList.svelte";
+---
+
+<GridLayout title="Connect Me" description="通过邮箱或 QQ 联系 KEYLUN">
+    <section class="card-base rounded-(--radius-large) px-5 py-6 sm:px-6 lg:px-9">
+        <h1 class="text-3xl font-bold text-90 mb-3">Connect Me</h1>
+        <p class="text-75 mb-6">想聊聊算法、项目或博客里的文章？欢迎给我写信，或加我 QQ。</p>
+        <ContactList client:load />
+    </section>
+</GridLayout>

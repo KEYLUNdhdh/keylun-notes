@@ -155,7 +155,7 @@
     /* 使用 Grid 布局确保中间区域在有空间时居中 */
     #navbar > div {
         display: grid !important;
-        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr);
         justify-content: space-between;
         align-items: center;
     }

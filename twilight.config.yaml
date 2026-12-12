@@ -204,6 +204,11 @@ navbar:
             description: "朋友、站点和长期关注的创作者"
         - # 一级导航链接 - 关于 (预设)
             "About"
+        -
+            name: "Connect Me"
+            url: "/connect/"
+            icon: "fa6-solid:envelope"
+            description: "通过邮箱或 QQ 联系我"
 
 # 侧边栏配置
 sidebar:
