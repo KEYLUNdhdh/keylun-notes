@@ -120,8 +120,7 @@ content:
         view:
           primary: title
           fields: [published, category, draft]
-          sort: published
-          order: desc
+          default: { sort: published, order: desc }
         fields:
           - name: title
             label: 标题
@@ -303,7 +302,7 @@ content:
                     type: file
                     options:
                       media: site_audio
-                    extensions: [mp3, m4a, wav, ogg, flac]
+                      extensions: [mp3, m4a, wav, ogg, flac]
                     required: false
                   - name: externalUrl
                     label: 外部音频链接或手填路径
@@ -318,7 +317,7 @@ content:
                     type: file
                     options:
                       media: site_audio
-                    extensions: [lrc]
+                      extensions: [lrc]
                     required: false
                   - name: externalLrc
                     label: 外部歌词链接
@@ -368,7 +367,8 @@ content:
         view:
           primary: title
           fields: [siteurl]
-          sort: title
+          sort: [title, siteurl]
+          default: { sort: title, order: asc }
         fields:
           - name: title
             label: 站点名称
@@ -400,8 +400,8 @@ content:
         view:
           primary: title
           fields: [category, status, featured]
-          sort: startDate
-          order: desc
+          sort: [startDate, category, status, featured]
+          default: { sort: startDate, order: desc }
         fields:
           - name: title
             label: 项目名称
@@ -467,7 +467,8 @@ content:
         view:
           primary: name
           fields: [category, level]
-          sort: name
+          sort: [name, category, level]
+          default: { sort: name, order: asc }
         fields:
           - name: name
             label: 技能名称
@@ -509,8 +510,7 @@ content:
         view:
           primary: title
           fields: [type, startDate, featured]
-          sort: startDate
-          order: desc
+          default: { sort: startDate, order: desc }
         fields:
           - name: title
             label: 标题
