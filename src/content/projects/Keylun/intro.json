@@ -5,7 +5,7 @@
 	"category": "website",
 	"techStack": ["Astro", "Twilight", "Cloudflare Pages"],
 	"status": "in-progress",
-	"liveDemo": "https://keylun-notes.yexinnan20070127.workers.dev/",
+	"liveDemo": "https://keylun-notes.pages.dev/",
 	"sourceCode": "https://github.com/KEYLUNdhdh/keylun-notes",
 	"startDate": "2026-06-27",
 	"endDate": "",
