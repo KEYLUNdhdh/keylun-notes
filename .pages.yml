@@ -119,7 +119,7 @@ content:
           field: create
         view:
           primary: title
-          fields: [published, category, draft]
+          fields: [title, category, published, draft]
           default: { sort: published, order: desc }
         fields:
           - name: title
