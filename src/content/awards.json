@@ -6,6 +6,18 @@
       "prize": "铜奖",
       "description": "2026 年 11 月 15 日，代表电子科技大学参赛，获团队铜奖。",
       "certificate": "/assets/images/icpc-2026-shenyang-bronze.png"
+    },
+    {
+      "title": "电子科技大学第二十四届 ACM 程序设计竞赛",
+      "date": "2026-04",
+      "prize": "二等奖",
+      "description": "团队赛"
+    },
+    {
+      "title": "电子科技大学第十六届 ACM 趣味程序设计竞赛",
+      "date": "2025-12",
+      "prize": "一等奖",
+      "description": "个人赛"
     }
   ]
 }
