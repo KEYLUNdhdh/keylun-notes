@@ -37,6 +37,10 @@ description: KEYLUN 的个人介绍、教育经历和研究兴趣。
 
 梦开始的地方。
 
+## 获奖经历
+
+[查看竞赛获奖与荣誉记录](/awards/)
+
 ## 联系方式
 
 - [Connect Me · 邮箱、QQ、微信、小红书和 OpenReview](/connect/)

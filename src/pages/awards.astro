@@ -1,0 +1,86 @@
+---
+import { Icon } from "astro-icon/components";
+import GridLayout from "@layouts/grid.astro";
+import BackwardButton from "@components/backwardButton.astro";
+import { url } from "@utils/url";
+import data from "@/content/awards.json";
+
+interface Award {
+    title: string;
+    date: string;
+    prize?: string;
+    description?: string;
+    certificate?: string;
+    link?: string;
+}
+
+// 允许只填年份。同年中只精确到年的记录排在有月份的记录之后。
+const awards: Award[] = [...(data.awards ?? [])];
+const years = new Map<string, Award[]>();
+for (const award of awards.sort((a, b) => b.date.localeCompare(a.date))) {
+    const year = award.date.slice(0, 4);
+    if (!years.has(year)) years.set(year, []);
+    years.get(year)!.push(award);
+}
+---
+
+<GridLayout title="获奖经历" description="KEYLUN 的竞赛获奖与荣誉记录">
+    <section class="card-base rounded-(--radius-large) px-5 py-6 sm:px-8">
+        <BackwardButton currentPath={Astro.url.pathname} />
+        <h1 class="flex items-center gap-3 text-3xl font-bold text-90">
+            <Icon name="fa6-solid:trophy" class="text-2xl text-(--primary)" />
+            获奖经历
+        </h1>
+        {awards.length === 0 && (
+            <div class="mt-6 border-t border-(--line-divider) py-8 text-center">
+                <p class="text-75">暂无公开的获奖记录</p>
+                <a href={url("/projects/")} class="mt-4 inline-flex items-center gap-2 text-(--primary) hover:underline">
+                    看看我的项目 <Icon name="fa6-solid:arrow-right" class="text-xs" />
+                </a>
+            </div>
+        )}
+        {Array.from(years, ([year, entries]) => (
+            <section class="mt-8">
+                <h2 class="flex items-center gap-4 text-xl font-bold text-(--primary) tabular-nums">
+                    {year}<span class="h-px grow bg-(--line-divider)"></span>
+                </h2>
+                <ul class="divide-y divide-(--line-divider)">
+                    {entries.map((award) => (
+                        <li class="py-5">
+                            <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+                                {award.date.includes("-") && (
+                                    <time datetime={award.date} class="text-sm text-75">
+                                        {Number(award.date.slice(5))} 月
+                                    </time>
+                                )}
+                                <h3 class="min-w-0 flex-1 basis-52 text-lg font-semibold text-90 wrap-anywhere">
+                                    {award.title}
+                                </h3>
+                                {award.prize && (
+                                    <span class="rounded-lg bg-(--btn-regular-bg) px-3 py-1 text-sm font-medium text-(--primary) wrap-anywhere">
+                                        {award.prize}
+                                    </span>
+                                )}
+                            </div>
+                            {award.description && (
+                                <p class="mt-2 whitespace-pre-line text-sm leading-6 text-75 wrap-anywhere">{award.description}</p>
+                            )}
+                            <div class="mt-3 flex flex-wrap gap-5 text-sm text-(--primary) empty:hidden">
+                                {award.certificate && (
+                                    <a href={award.certificate} data-fancybox="awards" data-no-swup class="inline-flex items-center gap-2 hover:underline">
+                                        <Icon name="fa6-solid:certificate" /> 查看证书
+                                    </a>
+                                )}
+                                {award.link && /^https?:\/\//.test(award.link) && (
+                                    <a href={award.link} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 hover:underline">
+                                        <Icon name="fa6-solid:arrow-up-right-from-square" /> 获奖公示
+                                    </a>
+                                )}
+                            </div>
+                        </li>
+                    ))}
+                </ul>
+            </section>
+        ))}
+    </section>
+</GridLayout>

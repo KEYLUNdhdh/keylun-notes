@@ -182,11 +182,15 @@ navbar:
             # 导航图标
             icon: "material-symbols:person"
             # 导航描述
-            description: "项目、技能、时间线和记录"
+            description: "项目、获奖经历、技能与个人记录"
             # 子链接
             children:
                 - # 二级导航链接 - 项目 (预设)
                     "Projects"
+                - name: "获奖经历"
+                  url: "/awards/"
+                  icon: "fa6-solid:trophy"
+                  description: "竞赛获奖与荣誉记录"
                 - # 二级导航链接 - 技能 (预设)
                     "Skills"
                 - # 二级导航链接 - 历程 (预设)

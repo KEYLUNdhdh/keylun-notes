@@ -356,6 +356,54 @@ content:
     label: 展示
     type: group
     items:
+      - name: awards
+        label: 获奖经历
+        type: file
+        path: src/content/awards.json
+        format: json
+        fields:
+          - name: awards
+            label: 获奖记录
+            type: object
+            required: false
+            list:
+              collapsible:
+                collapsed: true
+                summary: "{date} · {title} {prize}"
+            fields:
+              - name: title
+                label: 赛事或奖项名称
+                type: string
+                required: true
+              - name: date
+                label: 获奖时间
+                type: string
+                required: true
+                pattern:
+                  regex: '^[0-9]{4}(-(0[1-9]|1[0-2]))?$'
+                  message: 请填写年份或年月，例如 2026 或 2026-09
+              - name: prize
+                label: 奖项等级或名次
+                type: string
+                required: false
+              - name: description
+                label: 补充说明（如赛区、队名或个人分工）
+                type: text
+                required: false
+              - name: certificate
+                label: 证书图片（公开展示，请先遮挡敏感信息）
+                type: image
+                options:
+                  media: site_images
+                required: false
+              - name: link
+                label: 公示链接
+                type: string
+                pattern:
+                  regex: '^https?://[^\s]+$'
+                  message: 请填写以 https:// 或 http:// 开头的完整链接
+                required: false
+
       - name: friends
         label: 友链
         type: collection
