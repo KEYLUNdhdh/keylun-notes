@@ -1,3 +1,11 @@
 {
-  "awards": []
+  "awards": [
+    {
+      "title": "2026 ICPC 亚洲区域赛沈阳站",
+      "date": "2026-11",
+      "prize": "铜奖",
+      "description": "2026 年 11 月 15 日，代表电子科技大学参赛，获团队铜奖。",
+      "certificate": "/assets/images/icpc-2026-shenyang-bronze.png"
+    }
+  ]
 }
