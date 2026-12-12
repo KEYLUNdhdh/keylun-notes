@@ -208,7 +208,7 @@ navbar:
             name: "Connect Me"
             url: "/connect/"
             icon: "fa6-solid:envelope"
-            description: "通过邮箱或 QQ 联系我"
+            description: "邮箱、QQ、微信、小红书和 OpenReview"
 
 # 侧边栏配置
 sidebar:

@@ -39,5 +39,5 @@ description: KEYLUN 的个人介绍、教育经历和研究兴趣。
 
 ## 联系方式
 
-- [Connect Me · 邮箱和 QQ](/connect/)
+- [Connect Me · 邮箱、QQ、微信、小红书和 OpenReview](/connect/)
 - GitHub: https://github.com/KEYLUNdhdh

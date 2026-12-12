@@ -1,12 +1,54 @@
 ---
+import { Icon } from "astro-icon/components";
 import GridLayout from "@layouts/grid.astro";
 import ContactList from "@components/contactList.svelte";
+import { url } from "@utils/url";
+
+const profiles = [
+    {
+        name: "小红书",
+        icon: "fa6-solid:book-open",
+        href: "https://www.xiaohongshu.com/user/profile/62e574bb000000001e01d78c",
+    },
+    {
+        name: "OpenReview",
+        icon: "fa6-solid:graduation-cap",
+        href: "https://openreview.net/profile?id=%7EXinnan_Ye1",
+    },
+];
+const wechatQr = url("/assets/images/wechat-qr.png");
 ---
 
-<GridLayout title="Connect Me" description="通过邮箱或 QQ 联系 KEYLUN">
-    <section class="card-base rounded-(--radius-large) px-5 py-6 sm:px-6 lg:px-9">
+<GridLayout title="Connect Me" description="通过邮箱、QQ 或微信联系 KEYLUN，也可以访问我的小红书和 OpenReview 主页。">
+    <section class="card-base @container rounded-(--radius-large) px-5 py-6 sm:px-6 lg:px-9">
         <h1 class="text-3xl font-bold text-90 mb-3">Connect Me</h1>
-        <p class="text-75 mb-6">想聊聊算法、项目或博客里的文章？欢迎给我写信，或加我 QQ。</p>
-        <ContactList client:load />
+        <p class="text-75 mb-6">想聊聊算法、项目或博客里的文章？欢迎给我写信，或加我微信、QQ。</p>
+        <div class="grid gap-6 @min-[42rem]:grid-cols-[1fr_15rem] @min-[42rem]:gap-8">
+            <div class="min-w-0">
+                <ContactList client:load />
+                <div class="grid gap-3 @min-[21rem]:grid-cols-2 border-t border-(--line-divider) pt-5">
+                    {profiles.map(({ name, icon, href }) => (
+                        <a href={href} target="_blank" rel="noopener noreferrer"
+                            class="flex items-center gap-3 rounded-xl border border-(--line-divider) px-4 py-4 text-90 font-medium hover:bg-(--btn-plain-bg-hover) transition-colors">
+                            <Icon name={icon} class="text-lg text-(--primary)" />
+                            {name}
+                            <Icon name="fa6-solid:arrow-up-right-from-square" class="ml-auto text-xs text-50" />
+                        </a>
+                    ))}
+                </div>
+            </div>
+            <figure class="flex flex-col items-center justify-center gap-3 rounded-xl bg-(--btn-plain-bg-hover) p-4">
+                <h2 class="flex items-center gap-2 text-90 font-medium">
+                    <Icon name="fa6-brands:weixin" class="text-xl text-[#07b55a]" />
+                    微信
+                </h2>
+                <a href={wechatQr} data-fancybox="wechat" data-no-swup aria-label="放大微信二维码"
+                    class="block w-[200px] max-w-full rounded-lg bg-white cursor-zoom-in">
+                    <img src={wechatQr} width="618" height="616" alt="KEYLUN 的微信二维码"
+                        class="block w-full h-auto rounded-lg" />
+                </a>
+                <figcaption class="text-sm text-75">微信扫一扫，或点击放大</figcaption>
+            </figure>
+        </div>
     </section>
 </GridLayout>
