@@ -66,9 +66,6 @@ function getFriendInitials(title: string) {
                 {shuffledItems.map((item) => (
                     <a href={item.siteurl} target="_blank" rel="noopener noreferrer" class="menu-card group flex flex-row items-center p-4 rounded-xl border transition-all duration-300 gap-4">
                         <div class="icon-wrapper relative w-20 h-20 shrink-0 flex items-center justify-center rounded-full transition-all duration-300 overflow-hidden bg-zinc-200 dark:bg-zinc-900">
-                            <span class="friend-avatar-fallback absolute inset-0 flex items-center justify-center px-2 text-center text-lg font-bold leading-tight">
-                                {getFriendInitials(item.title)}
-                            </span>
                             {item.imgurl && (
                                 <img
                                     src={item.imgurl}
@@ -77,9 +74,12 @@ function getFriendInitials(title: string) {
                                     loading="lazy"
                                     decoding="async"
                                     class="friend-avatar-img absolute inset-0 w-full h-full object-cover transition duration-300 group-hover:scale-110"
-                                    onerror="this.style.display='none'"
+                                    onerror="this.remove()"
                                 />
                             )}
+                            <span aria-hidden="true" class="friend-avatar-fallback absolute inset-0 flex items-center justify-center px-2 text-center text-lg font-bold leading-tight">
+                                {getFriendInitials(item.title)}
+                            </span>
                         </div>
                         <div class="flex flex-col justify-center overflow-hidden">
                             <h2 class="text-lg font-bold text-neutral-900 dark:text-neutral-100 group-hover:text-(--primary) transition-colors duration-300 truncate">
@@ -130,8 +130,16 @@ function getFriendInitials(title: string) {
         background: color-mix(in oklch, var(--primary), transparent 78%);
     }
 
-    .friend-avatar-img {
-        background-color: color-mix(in oklch, var(--primary), transparent 85%);
+    .friend-avatar-img + .friend-avatar-fallback {
+        display: none;
+    }
+
+    .friend-avatar-img[src$=".svg" i] {
+        object-fit: contain;
+        padding: 12%;
+        /* Let adaptive SVG logos use the same light/dark scheme as their backdrop. */
+        color-scheme: light dark;
+        background-color: Canvas;
     }
 
     .menu-card:hover {
