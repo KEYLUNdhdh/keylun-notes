@@ -24,7 +24,9 @@ Google DeepMind 在 [FunSearch 这篇论文](https://doi.org/10.1038/s41586-023-
 
 差了一倍。那它先选了谁？
 
-![三进制坐标网格对照：字典序构造选中 256 个点，FunSearch 公开构造选中 512 个点](/assets/posts/funsearch/01.webp)
+![FunSearch Fig. 1 · 沿着下方的回路看，评测过的程序进入程序库，成为下一轮提示词里的示例。](/assets/posts/funsearch/fun1-original.png)
+
+*[FunSearch · Fig. 1 · PDF 第 2 页](https://www.nature.com/articles/s41586-023-06924-6.pdf#page=2)　沿着下方的回路看，评测过的程序进入程序库，成为下一轮提示词里的示例。*
 
 ## 先把这道构造题做一下
 
@@ -57,7 +59,9 @@ $$
 
 比如选入 $10$ 时，和 $01$ 配对得到 $-(1,1)=(2,2)$，所以 $22$ 被禁用。
 
-![二维贪心依次加入 01、10、11 后，禁用位置从 1 个增加到 5 个](/assets/posts/funsearch/02.webp)
+![FunSearch Fig. 3 · 蓝色实心点构成一个大小为 4 的 cap set。彩色线段穿过边界后从另一侧接回来。](/assets/posts/funsearch/fun3-original.png)
+
+*[FunSearch · Fig. 3 · PDF 第 4 页](https://www.nature.com/articles/s41586-023-06924-6.pdf#page=4)　蓝色实心点构成一个大小为 4 的 cap set。彩色线段穿过边界后从另一侧接回来。*
 
 最后选出的恰好是 $\{0,1\}^2$。猜一下，换成八维，是不是也只会选出 $\{0,1\}^8$？
 
@@ -110,6 +114,10 @@ def priority(x):
 
 你可以数一下 $x$ 里有几个零，比较某两个位置上的数字，也可以对不同位置赋不同的权值。每改一次，跑一遍 `solve`，看最后选出了多少个点。
 
+![FunSearch Fig. 2 · 左边给向量排优先级，右边给箱子打分。看两栏最下方，模型分别改写 priority 和 heuristic。](/assets/posts/funsearch/fun2-original.png)
+
+*[FunSearch · Fig. 2 · PDF 第 3 页](https://www.nature.com/articles/s41586-023-06924-6.pdf#page=3)　左边给向量排优先级，右边给箱子打分。看两栏最下方，模型分别改写 priority 和 heuristic。*
+
 这里其实有两层打分，很容易混在一起。
 
 - `priority(x)` 给**一个点**打分，决定它排在第几位。
@@ -137,8 +145,6 @@ def priority_v2(x):
 
 先在二维跑一下。第二版会优先选 $02,12,20,21$。四个点可以全部选上，最后得分仍然是 $4$。两版程序选出来的点一个都不重合，得分却完全相同。
 
-![两版优先级各选出四个点，两个集合没有交集](/assets/posts/funsearch/03.webp)
-
 这件事在程序越来越多之后就很重要了。到底应该保留哪些版本，下一轮又拿哪几个给模型看？
 
 ### 程序库怎么抽样？
@@ -154,11 +160,13 @@ def priority_v2(x):
 
 各个岛也会定期交流。按岛内最高分排名，较弱的一半会被重置，再从保留下来的岛中抽取优秀程序作为起点。这样就算某个岛长期困在一种写法上，也有机会换个起点。
 
-![程序库抽样、模型续写、点排序、贪心构造、评分和重新入库的循环](/assets/posts/funsearch/04.webp)
-
 论文使用的是 Codey，实验中没有针对这两道题微调模型。一直在更新的是程序库，下一次生成时，模型看到的示例也随之改变。
 
 ## 512 个点到底长什么样？
+
+![FunSearch Fig. 4 · 先看 a 中八维那一列，再对照 b 的优先级函数和 c 的显式构造。下面的镜像规律就藏在 b 的下标里。](/assets/posts/funsearch/fun4-original.png)
+
+*[FunSearch · Fig. 4 · PDF 第 5 页](https://www.nature.com/articles/s41586-023-06924-6.pdf#page=5)　先看 a 中八维那一列，再对照 b 的优先级函数和 c 的显式构造。下面的镜像规律就藏在 b 的下标里。*
 
 论文图 4b 里的函数有几行很有意思。它会检查一个向量里有没有零，还会比较下面三对位置（下标从 $0$ 开始）：
 
@@ -167,8 +175,6 @@ $$
 $$
 
 把八个坐标按下标排成一圈，沿着穿过 $0$ 和 $4$ 的轴对折，恰好就是这三对位置重合。记三对中相等的对数为 $r$，非零坐标数为 $w$。
-
-![坐标沿 0 和 4 对折，向量 11111211 的三对镜像位置中有两对相等](/assets/posts/funsearch/05.webp)
 
 我把[作者公开的 512 个向量](https://github.com/google-deepmind/funsearch/blob/cc53f274237d7ab05c19df939edbc1f9616a7c19/cap_set/n8_size512.txt)按这两个量重新数了一遍。
 
@@ -190,8 +196,6 @@ $$
 个。代入 $k=2,3$，正好是 $96$ 和 $32$。
 
 也就是说，**所有不含零且至少有两对镜像位置相等的向量，全部出现在这个解里。** 对于另外两行，只知道 $w,r$ 还不能确定哪些点被选中，还要看零出现的位置等条件。作者把从程序中整理出的显式构造放在了 [Notebook 的 `build_512_cap`](https://github.com/google-deepmind/funsearch/blob/cc53f274237d7ab05c19df939edbc1f9616a7c19/cap_set/cap_set.ipynb) 里。
-
-![按非零坐标数分组，权重 4、5、8 的向量分别有 256、128、128 个](/assets/posts/funsearch/06.webp)
 
 ### 自己验一遍
 
@@ -229,6 +233,16 @@ print(len(S), len(blocked), 3**8 - len(S) - len(blocked))
 
 还要注意找到它的难度。论文 Methods 报告，在八维直接构造的 140 次独立实验中，只有 4 次找到了大小为 512 的解。这里的一次实验包含多轮生成和评测。本文核验的是公开结果，没有重跑完整的演化搜索。
 
+### 另一条路线里也藏着对称性
+
+前面固定了八维，关心的是能选多少个点。论文还研究了维度不断增大时，集合规模能增长得多快。作者借助一种辅助集合（admissible set）改进了增长率的下界。这次从代码里读出的规律也变了。
+
+![FunSearch Fig. 5 · 看 b 中反复一起出现的下标。0、4、8 是一组，1、5、9 又是一组。这里的颜色标记来自原论文。](/assets/posts/funsearch/fun5-original.png)
+
+*[FunSearch · Fig. 5 · PDF 第 6 页](https://www.nature.com/articles/s41586-023-06924-6.pdf#page=6)　看 b 中反复一起出现的下标。0、4、8 是一组，1、5、9 又是一组。这里的颜色标记来自原论文。*
+
+把下标按除以 4 的余数分组，12 个坐标正好分成四组三元组。作者进一步验证了每组内部可以独立循环置换，得到的集合保持不变。图 4 里看的是对折，图 5 里看的是轮换。两次都是先从程序里发现线索，再去检查构造本身。
+
 ## 换一道更像算法竞赛的题
 
 在线一维装箱。每个箱子容量为 $10$，物品依次到达，每次都要立刻决定装在哪个箱子里，放好以后不能挪动。目标是尽量少用箱子。
@@ -252,8 +266,6 @@ Best Fit 会挑能放下它的最紧的箱子，也就是剩 $3$ 的那个。我
 
 左边两份大小为 $1$ 的空隙加起来明明够用，可惜物品不能拆。右边刚好装满两个箱子。
 
-![容量为 10 时，两种策略对第三件物品的选择分别导致用掉三个箱子和两个箱子](/assets/posts/funsearch/07.webp)
-
 那就优先放进剩 $4$ 的箱子？把后两个物品换成 $4,1$ 试一下。左边的 $(4,1)$ 刚好接住，右边的 $(2,3)$ 却连下一个 $4$ 都放不下。
 
 两道题的前三个物品完全相同，在线算法做决定时看不到后缀。**哪种选择平均更好，和接下来更可能出现什么样的物品有关。**
@@ -262,9 +274,17 @@ Best Fit 会挑能放下它的最紧的箱子，也就是剩 $3$ 的那个。我
 
 作者观察到一些搜出来的函数有个共同点。能塞得非常紧时，它们愿意选最紧的箱子。否则，它们有时会选择放完后还能留下较大空间的箱子。上面的例子是我构造的，用来说明这种取舍，具体程序在这组输入上会怎么选还得看它的打分。
 
+![FunSearch Fig. 6 · 注意倒数第二行的四次方惩罚。放入物品后剩下的空间越大，对最紧箱子的扣分就越重。](/assets/posts/funsearch/fun6-original.png)
+
+*[FunSearch · Fig. 6 · PDF 第 7 页](https://www.nature.com/articles/s41586-023-06924-6.pdf#page=7)　注意倒数第二行的四次方惩罚。放入物品后剩下的空间越大，对最紧箱子的扣分就越重。*
+
 ### 论文里的 0.03% 是什么意思？
 
 下面摘录[原文表 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC10794145/#Tab1)中的几列。数值衡量使用的箱数相对离线最优值的 $L_2$ 下界多出多少，越小越好。
+
+![FunSearch Table 1 · 原表列出了七组测试结果。下面保留四列，方便对照 OR4 和 Weibull 100k。](/assets/posts/funsearch/funT-original.png)
+
+*[FunSearch · Table 1 · PDF 第 6 页](https://www.nature.com/articles/s41586-023-06924-6.pdf#page=6)　原表列出了七组测试结果。下面保留四列，方便对照 OR4 和 Weibull 100k。*
 
 | 方法 | OR1 | OR4 | Weibull 5k | Weibull 100k |
 | --- | ---: | ---: | ---: | ---: |
@@ -273,8 +293,6 @@ Best Fit 会挑能放下它的最紧的箱子，也就是剩 $3$ 的那个。我
 | FunSearch | 5.30% | 2.47% | 0.68% | 0.03% |
 
 看 OR4 这一列，$4.94\%$ 降到了 $2.47\%$，刚好减半。减半的是**超出下界的部分**。举个便于计算的例子，假如下界为 $10000$ 个箱子，对应的用量就是 $10494$ 和 $10247$，实际少用了 $247$ 个。
-
-![根据论文表 1 绘制，比较三种装箱方法在四组数据上超出离线下界的比例](/assets/posts/funsearch/08.webp)
 
 OR 这组实验用与 OR1 规模相同的生成实例做演化，再到 OR1 至 OR4 上测试。Weibull 这组另外在相应分布上做演化。表中最后的 $0.03\%$ 对应 Weibull 的十万物品实例。前面只换两个物品就能让决策优劣反过来，读这个数字时也得把分布和规模一起带上。
 
@@ -295,3 +313,5 @@ OR 这组实验用与 OR1 规模相同的生成实例做演化，再到 OR1 至 
 **论文**　Romera-Paredes 等，[Mathematical discoveries from program search with large language models](https://doi.org/10.1038/s41586-023-06924-6)，*Nature* **625**, 468–475 (2024)，2023 年 12 月 14 日在线发表。[开放全文](https://pmc.ncbi.nlm.nih.gov/articles/PMC10794145/) · [Google DeepMind 官方解读](https://deepmind.google/blog/funsearch-making-new-discoveries-in-mathematical-sciences-using-large-language-models/)
 
 **代码与数据**　[Google DeepMind / funsearch](https://github.com/google-deepmind/funsearch/tree/cc53f274237d7ab05c19df939edbc1f9616a7c19) 提供了构造、装箱评测和单线程搜索框架。生成模型、执行不可信程序的沙箱和分布式基础设施未随仓库提供。文中的两个手算例子、简化贪心和数据核验代码可以独立使用。
+
+**图表来源**　图 1–6 和表 1 均取自 [Romera-Paredes 等的 Nature 原文](https://doi.org/10.1038/s41586-023-06924-6)，© The Author(s) 2023，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。从 PDF 裁取图表区域，保留原图内容和编号，图下中文说明为本文所写。
