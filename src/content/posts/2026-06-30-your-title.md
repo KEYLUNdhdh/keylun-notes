@@ -3,6 +3,7 @@ title: 个人向算法模板
 published: 2026-06-30
 updated: 2026-06-30
 description: 这是我的算法竞赛常用模板，重点参考了 jiangly 老师的码风，更加偏向现代 C++.
+cover: /assets/posts/covers/algorithm-kit.webp
 coverInContent: false
 category: Algorithm
 tags:
