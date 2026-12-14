@@ -2,7 +2,6 @@
 title: 关于我
 description: KEYLUN 的个人介绍、教育经历和研究兴趣。
 ---
-
 # KEYLUN
 
 我是 UESTC 25 级的一名本科生。
@@ -15,9 +14,10 @@ description: KEYLUN 的个人介绍、教育经历和研究兴趣。
 
 ## 当前关注
 
-- AI4CO
+- AI4CO / AI4Math
 - ACM / ICPC / CCPC
 - 图上问题
+- Agentic cowork
 
 ## 教育经历
 
@@ -44,4 +44,4 @@ description: KEYLUN 的个人介绍、教育经历和研究兴趣。
 ## 联系方式
 
 - [Connect Me · 邮箱、QQ、微信、小红书和 OpenReview](/connect/)
-- GitHub: https://github.com/KEYLUNdhdh
+- GitHub: [https://github.com/KEYLUNdhdh](https://github.com/KEYLUNdhdh)
