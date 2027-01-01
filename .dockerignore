@@ -7,6 +7,10 @@
 
 # Environment
 .env
+.dev.vars*
+.private
+.wrangler
+output/playwright
 
 # Documentation
 README.md

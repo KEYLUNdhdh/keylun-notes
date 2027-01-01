@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" fill="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#0d214a"/>
+      <stop offset=".38" stop-color="#325b98"/>
+      <stop offset=".58" stop-color="#8989bd"/>
+      <stop offset=".72" stop-color="#ffa88c"/>
+      <stop offset=".79" stop-color="#ffcf94"/>
+      <stop offset="1" stop-color="#53558e"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#fff3ac"/>
+      <stop offset=".4" stop-color="#ffbc7f" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#ff927d" stop-opacity="0"/>
+    </radialGradient>
+    <path id="star" d="M0-6Q.6-.6 5 0Q.6.6 0 6Q-.6.6-5 0Q-.6-.6 0-6" fill="#fff5c1"/>
+    <path id="pine" d="m0 0-5 16 3-1-6 13 4-1-7 15 9-2v8h4v-8l9 2-7-15 4 1-6-13 3 1Z"/>
+    <pattern id="stars" width="167" height="103" patternUnits="userSpaceOnUse" fill="#eaf6ff">
+      <circle cx="14" cy="23" r="1"/>
+      <circle cx="65" cy="15" r=".8"/>
+      <circle cx="120" cy="36" r=".7"/>
+      <circle cx="95" cy="59" r="1"/>
+      <circle cx="40" cy="55" r=".6"/>
+      <circle cx="125" cy="87" r="1"/>
+      <circle cx="148" cy="69" r=".6"/>
+      <circle cx="22" cy="94" r=".8"/>
+    </pattern>
+  </defs>
+
+  <path fill="url(#sky)" d="M0 0h480v300H0z"/>
+  <path fill="url(#stars)" opacity=".75" d="M0 0h480v181H0z"/>
+  <use href="#star" x="146" y="51"/>
+  <use href="#star" x="328" y="129"/>
+  <use href="#star" x="236" y="29"/>
+  <path d="m292 47 76-37-74 39zM85 139l66-32-64 34z" fill="#fff4cf" opacity=".65"/>
+  <use href="#star" x="293" y="48"/>
+
+  <circle cx="275" cy="211" r="78" fill="url(#glow)"/>
+  <circle cx="275" cy="211" r="22" fill="#fff6c5"/>
+  <path d="M0 191h124l32 2H0zm133 10h80l43 2h-99zm170-18h123v2H284zm-18 27 48-2h147v2z" fill="#ffdbc2" opacity=".7"/>
+  <path d="m0 176 81 11 32-16 40 30 30-12 30 16 16-2 26 14 22-3 32-14 10 2 34-14 47 2 80-34v79H0Z" fill="#a2678b"/>
+  <path d="m0 142 75 38 20-4 59 27 27 3 39 15 20 1 18 9H0zm480 11-45 20-27-6-48 31-17 2-45 20-20 5-10 6h212z" fill="#565687"/>
+  <path d="M0 171l62 10 66 30 34 2 37 13 27 4 12 4H0zm480 16-64-2-51 29-24 3-30 13-32 4h201z" fill="#343e72"/>
+
+  <path d="M252 235h43m-48 4h37m-26 4h29m-35 5h27m-13 4h13m-10 4h17m-29 5h14" stroke="#fff3bc" stroke-linecap="round" stroke-width="2"/>
+  <path d="M147 239h71m94 1h20m-138 6h46m52 1h35m-142 9h59m57 1h22m-90 8h20" stroke="#ffdfc2" opacity=".6"/>
+  <g fill="#1a2b53">
+    <path d="m0 205 89 5 56 26 58 11-63 2 105 25h64l42-19-41-6 46-12 124-53v116H0Z"/>
+    <use href="#pine" x="128" y="194"/>
+    <use href="#pine" x="145" y="208"/>
+    <use href="#pine" x="374" y="190"/>
+    <use href="#pine" x="358" y="211"/>
+  </g>
+  <path d="M0 224q110 14 187 44l44 13 53-1 43-20 73-12 80-25v77H0Z" fill="#0c1b39"/>
+</svg>

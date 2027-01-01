@@ -1,7 +1,7 @@
 /* This is a script to build the site with Pagefind */
 
 const { execSync } = require('child_process');
-const { existsSync } = require('fs');
+const { existsSync, readFileSync } = require('fs');
 const { join } = require('path');
 
 // Detect the platform
@@ -46,6 +46,20 @@ function getPagefindOutputDir(platform) {
     return outputDirs[platform] || 'dist';
 }
 
+// The private route is served exclusively by a Pages Function, including on direct visits.
+// Fail before indexing or deploying a static fallback or a public navigation link.
+function checkPrivateRoute(outputDir) {
+    for (const path of ['me', 'me.html', '.private', '.dev.vars']) {
+        if (existsSync(join(outputDir, path))) {
+            throw new Error(`Private path found in static output: ${path}`);
+        }
+    }
+    const home = readFileSync(join(outputDir, 'index.html'), 'utf8');
+    if (/\bhref=["'](?:https:\/\/keylun\.top)?\/me\/?(?:[?#]|["'])/i.test(home)) {
+        throw new Error('The private route must not be linked from the public homepage.');
+    }
+}
+
 // Main function
 function main() {
     const platform = detectPlatform();
@@ -68,6 +82,8 @@ function main() {
             process.exit(1);
         }
 
+        checkPrivateRoute(outputDir);
+
         // Run Pagefind
         console.log(`🔍 Running Pagefind search index generation...`);
         execSync(`npx pagefind --site ${outputDir}`, {
@@ -84,4 +100,5 @@ function main() {
     }
 }
 
-main();
+if (require.main === module) main();
+module.exports = { checkPrivateRoute };

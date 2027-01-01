@@ -318,7 +318,8 @@ export class WidgetManager {
             document.querySelector(".custom-md, .markdown-content, .prose, article") ||
             document;
         return Array.from(container.querySelectorAll("h1, h2, h3, h4, h5, h6"))
-            .filter((h) => h.id)
+            // 独立展示区可以保留标题的锚点和无障碍标签，无需生成文章目录。
+            .filter((h) => h.id && !h.closest("[data-toc-ignore]"))
             .map((h) => ({
                 depth: parseInt(h.tagName.substring(1)),
                 slug: h.id,

@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-Hans" translate="no">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>私人空间 · Keylun Notes</title>
+    <style nonce="__NONCE__">
+        :root {
+            color-scheme: light dark;
+            --paper: light-dark(#fff, #151d2c);
+            --line: light-dark(#dfe6f1, #2b3648);
+            --muted: light-dark(#455771, #bfcbdd);
+            --accent: light-dark(#255dab, #94c6ff);
+            font: 16px/1.6 system-ui, "Microsoft YaHei", sans-serif;
+            color: light-dark(#172a49, #f3f7ff);
+        }
+        * { box-sizing: border-box }
+        [hidden] { display: none }
+        body {
+            display: grid;
+            place-items: center;
+            min-height: 100svh;
+            margin: 0;
+            padding: clamp(12px, 4vw, 48px);
+            background: radial-gradient(ellipse at 20% 10%, #478ddd22, transparent 65%) light-dark(#eff3f9, #090f1b);
+        }
+        main { width: min(100%, 790px); min-width: 0 }
+        main.open { width: min(100%, 1024px) }
+        nav { display: flex; align-items: center; justify-content: space-between; margin: 0 4px 16px; height: 40px }
+        a, button { color: var(--accent); font: inherit; font-weight: 650; cursor: pointer }
+        a { text-decoration: none }
+        a:hover { text-decoration: underline }
+        button { border: 1px solid var(--line); border-radius: 10px; background: var(--paper); padding: 6px 18px }
+        button:hover { filter: brightness(1.08) }
+        :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px }
+        .panel {
+            display: grid;
+            grid-template-columns: 36% minmax(0, 1fr);
+            gap: clamp(24px, 4vw, 48px);
+            padding: 14px clamp(24px, 4vw, 44px) 14px 14px;
+            background: var(--paper);
+            border: 1px solid var(--line);
+            border-radius: 26px;
+            box-shadow: 0 20px 60px #06112b16;
+        }
+        .scene {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 360px;
+            padding-bottom: 104px;
+            border-radius: 16px;
+            color: white;
+            background: #223d6b url("/assets/images/horizon.svg") center / cover;
+            text-shadow: 0 2px 8px #11204566;
+        }
+        .scene span { font-size: clamp(54px, 7vw, 84px); font-weight: 800; line-height: 1.2; letter-spacing: -.04em }
+        h1 { margin: 4px 0 0; font-size: 24px; letter-spacing: .25em; padding-left: .25em }
+        form { align-self: center; padding: 20px 0 }
+        label { display: block; margin-bottom: 8px; font-size: 15px; color: var(--muted) }
+        input, form button { width: 100%; height: 48px; border-radius: 11px; font: inherit }
+        input { padding: 0 12px; background: transparent; border: 1px solid var(--muted) }
+        form button { background: #3068b9; color: white; margin-top: 16px; border: none; font-weight: 650 }
+        form button:disabled { opacity: .65; cursor: wait }
+        #message { color: light-dark(#ad233d, #ffacb9); margin: 8px 0 0; font-size: 14px }
+        dl { margin: 6px 0; align-self: center; counter-reset: row }
+        dl div { display: grid; grid-template-columns: 8.2em 1fr; gap: 12px; align-items: baseline; padding: 14px 0 }
+        dl div + div { border-top: 1px solid var(--line) }
+        dt { font-weight: 700 }
+        dt::before {
+            counter-increment: row;
+            content: counter(row, decimal-leading-zero);
+            font: 600 14px ui-monospace, monospace;
+            color: var(--accent);
+            margin-right: 12px;
+        }
+        dd { color: var(--muted); margin: 0; text-wrap: balance; overflow-wrap: anywhere }
+        @media (max-width: 860px) {
+            .panel { grid-template-columns: 1fr; gap: 10px; padding: 10px }
+            form, dl { margin: 0 12px }
+            .scene { min-height: 155px; padding: 0 44% 0 0; background-position: center 64% }
+            .scene span { font-size: 46px }
+            h1 { font-size: 18px; text-shadow: 0 1px 6px #111d47 }
+            dl div { padding: 12px 0 }
+        }
+        @media (max-width: 560px) {
+            nav { margin-bottom: 10px }
+            dl div { grid-template-columns: 1fr; gap: 3px }
+            dd { margin-left: 29px; font-size: 15px }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <nav>
+            <a href="/">← Keylun Notes</a>
+            <button id="lock" hidden>锁定</button>
+        </nav>
+        <div class="panel">
+            <div class="scene">
+                <span id="year"></span>
+                <h1>私人空间</h1>
+            </div>
+            <form method="post">
+                <label for="password">访问密码</label>
+                <input id="password" type="password" autocomplete="off" required spellcheck="false" autocapitalize="none">
+                <button type="submit">解锁</button>
+                <p id="message" role="alert"></p>
+                <noscript>请开启 JavaScript 以在此设备上解密。</noscript>
+            </form>
+            <dl hidden></dl>
+        </div>
+    </main>
+    <script nonce="__NONCE__">
+        const main = document.querySelector("main");
+        const form = document.querySelector("form");
+        const password = document.querySelector("#password");
+        const submit = form.querySelector("button");
+        const lock = document.querySelector("#lock");
+        const title = document.querySelector("h1");
+        const year = document.querySelector("#year");
+        const list = document.querySelector("dl");
+        const message = document.querySelector("#message");
+        const bytes = value => Uint8Array.from(atob(value), c => c.charCodeAt(0));
+        let pending;
+
+        function reset() {
+            pending?.abort();
+            form.reset();
+            submit.disabled = form.hidden = false;
+            lock.hidden = list.hidden = true;
+            list.replaceChildren();
+            year.textContent = message.textContent = "";
+            title.textContent = "私人空间";
+            main.classList.remove("open");
+        }
+
+        lock.addEventListener("click", () => { reset(); password.focus(); });
+        window.addEventListener("pagehide", reset);
+        form.addEventListener("submit", async event => {
+            event.preventDefault();
+            const secret = password.value.trim();
+            password.value = message.textContent = "";
+            const controller = pending = new AbortController();
+            submit.disabled = true;
+            try {
+                if (!/^[A-Za-z0-9_-]{43}$/.test(secret)) throw new Error("密码不正确");
+                const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(secret));
+                const proof = btoa(String.fromCharCode(...new Uint8Array(hash)));
+                const response = await fetch("/me/", {
+                    method: "POST", headers: { Authorization: "Bearer " + proof },
+                    credentials: "omit", mode: "same-origin", redirect: "error", signal: controller.signal,
+                });
+                if (response.status === 401) throw new Error("密码不正确");
+                if (!response.ok) throw new Error();
+                const data = bytes(await response.text());
+                const raw = bytes(secret.replaceAll("-", "+").replaceAll("_", "/") + "=");
+                const key = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
+                const clear = await crypto.subtle.decrypt({ name: "AES-GCM", iv: data.slice(0, 12) }, key, data.slice(12));
+                const content = JSON.parse(new TextDecoder().decode(clear));
+                if (controller.signal.aborted) return;
+                const rows = content.items.map(({label, text}) => {
+                    const row = document.createElement("div");
+                    const term = document.createElement("dt");
+                    const detail = document.createElement("dd");
+                    term.textContent = label;
+                    detail.textContent = text;
+                    row.append(term, detail);
+                    return row;
+                });
+                list.replaceChildren(...rows);
+                year.textContent = content.year;
+                title.textContent = content.title;
+                form.hidden = true;
+                list.hidden = lock.hidden = false;
+                main.classList.add("open");
+                lock.focus();
+            } catch (error) {
+                if (controller.signal.aborted) return;
+                message.textContent = error.message === "密码不正确" ? "密码不正确，请重试。" : "暂时无法解锁，请稍后再试。";
+                password.focus();
+            } finally {
+                if (!controller.signal.aborted) submit.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
