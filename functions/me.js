@@ -1,13 +1,21 @@
 import loginPage from "../src/private/space.html";
 
 const headers = {
-    "Cache-Control": "private, no-store",
+    // Prevent edge features such as automatic analytics from modifying the login page.
+    "Cache-Control": "private, no-store, no-transform",
     "X-Robots-Tag": "noindex, nofollow, noarchive, nosnippet",
     "Referrer-Policy": "same-origin",
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "DENY",
     "Cross-Origin-Resource-Policy": "same-origin",
 };
+
+// Authorize only this template's inline code. Injected tags can inherit a nonce.
+async function inlineHash(tag) {
+    const source = loginPage.split(`<${tag}>`)[1].split(`</${tag}>`)[0].replace(/\r\n?/g, "\n");
+    const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(source));
+    return `'sha256-${btoa(String.fromCharCode(...new Uint8Array(hash)))}'`;
+}
 
 export async function onRequest({ request, env }) {
     const url = new URL(request.url);
@@ -16,13 +24,13 @@ export async function onRequest({ request, env }) {
         return new Response(null, { status: 404, headers });
     }
     if (request.method === "GET" || request.method === "HEAD") {
-        const nonce = crypto.randomUUID();
+        const [script, style] = await Promise.all([inlineHash("script"), inlineHash("style")]);
         const policy = [
             "default-src 'none'", "img-src 'self'", "connect-src 'self'",
             "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'",
-            `script-src 'nonce-${nonce}'`, `style-src 'nonce-${nonce}'`,
+            `script-src ${script}`, `style-src ${style}`,
         ].join("; ");
-        return new Response(request.method === "HEAD" ? null : loginPage.replaceAll("__NONCE__", nonce), {
+        return new Response(request.method === "HEAD" ? null : loginPage, {
             headers: { ...headers, "Content-Type": "text/html; charset=utf-8", "Content-Security-Policy": policy },
         });
     }
