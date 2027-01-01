@@ -1,0 +1,18 @@
+{
+  "title": "Paper Audit Desk（论文审计台）",
+  "type": "project",
+  "startDate": "2026-12-14",
+  "description": "共同贡献者。论文审计台是一个借助 AI 和 Lean 审计数学论文的开源平台。",
+  "links": [
+    {
+      "name": "项目介绍",
+      "url": "https://lizaixi01.github.io/projects/paper-audit-desk/",
+      "type": "project"
+    },
+    {
+      "name": "GitHub",
+      "url": "https://github.com/lizaixi01/paper-audit-desk",
+      "type": "other"
+    }
+  ]
+}

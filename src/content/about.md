@@ -1,6 +1,6 @@
 ---
 title: 关于我
-description: KEYLUN 的个人介绍、教育经历和研究兴趣。
+description: KEYLUN 的个人介绍、研究兴趣、教育经历和开源贡献。
 ---
 # KEYLUN
 
@@ -36,6 +36,16 @@ description: KEYLUN 的个人介绍、教育经历和研究兴趣。
 2025.9 - 2026.3
 
 梦开始的地方。
+
+## 开源经历
+
+### Paper Audit Desk（论文审计台）
+
+共同贡献者 · 2026.12 - 至今
+
+[Paper Audit Desk](https://lizaixi01.github.io/projects/paper-audit-desk/) 是一个开源的数学论文审计平台。两位贡献者分别借助 AI 将同一段论文原文写成 Lean 命题，再用 Lean 检查两版是否等价。命题定稿后，其他人也可以接力提交证明或反例。
+
+[查看 GitHub 仓库](https://github.com/lizaixi01/paper-audit-desk)
 
 ## 获奖经历
 
