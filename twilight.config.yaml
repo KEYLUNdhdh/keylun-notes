@@ -4,8 +4,10 @@ site:
     siteURL: "https://keylun-notes.pages.dev/"
     # 站点标题
     title: "Keylun Notes"
+    # 首页标签页和分享标题
+    homeTitle: "KEYLUN"
     # 站点副标题
-    subtitle: "算法的世界是美丽的"
+    subtitle: "“My ambitions expand as more things become possible.” — Hideo Kojima"
     # 语言配置
     lang: "zh_hans"
     # 翻译配置
@@ -80,7 +82,9 @@ site:
                 title: "Keylun Notes"
                 # 副标题，支持单个字符串或字符串数组
                 subtitle:
-                    - "算法的世界是美丽的"
+                    - |-
+                        “My ambitions expand as more things become possible.”
+                        — Hideo Kojima ·《小岛秀夫：连接世界》
                     - "Keep thinking"
                     - "Keep critical thinking"
                 # 副标题打字机效果

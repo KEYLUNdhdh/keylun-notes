@@ -3,6 +3,7 @@
 const { execSync } = require('child_process');
 const { existsSync, readFileSync, readdirSync } = require('fs');
 const { join } = require('path');
+const { checkHomeTitle } = require('./check-home-title.cjs');
 
 // Detect the platform
 function detectPlatform() {
@@ -90,6 +91,7 @@ function main() {
         }
 
         checkPrivateRoute(outputDir);
+        checkHomeTitle(readFileSync(join(outputDir, 'index.html'), 'utf8'));
 
         // Run Pagefind
         console.log(`🔍 Running Pagefind search index generation...`);

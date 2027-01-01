@@ -67,6 +67,8 @@ export type SiteConfig = {
     siteURL: string;
     // 站点标题
     title: string;
+    // 首页标签页和分享标题
+    homeTitle?: string;
     // 站点副标题
     subtitle: string;
     // 站点关键词，用于生成 <meta name="keywords">
