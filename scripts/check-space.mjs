@@ -7,7 +7,7 @@ const origin = "https://me.keylun.top";
 const old = "https://keylun.top/me/";
 const normalize = value => value.replace(/\r\n?/g, "\n");
 const request = (url, options = {}) => fetch(url, {
-    ...options, redirect: "manual", signal: AbortSignal.timeout(25000),
+    ...options, redirect: "manual",
 });
 function checkHeaders(r) {
     const cache = r.headers.get("cache-control") || "";

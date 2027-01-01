@@ -142,7 +142,7 @@ function validCallback(query, state) {
 }
 async function github(url, options) {
     const response = await fetch(url, {
-        ...options, redirect: "manual", signal: AbortSignal.timeout(12000),
+        ...options, redirect: "manual",
         headers: { "User-Agent": "Keylun-Notes", Accept: "application/json", ...options.headers },
     });
     if (!response.ok) return null;
