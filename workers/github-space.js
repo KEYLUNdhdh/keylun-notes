@@ -4,6 +4,7 @@ import horizon from "../public/assets/images/horizon.svg";
 import tasks from "./tasks.html";
 import taskStyle from "./tasks.css";
 import taskScript from "./tasks.client.js";
+import calendarScript from "./calendar.client.js";
 import { taskApi, taskKey } from "./tasks.js";
 
 const ORIGIN = "https://me.keylun.top";
@@ -117,7 +118,7 @@ const style = template.split("<style>")[1].split("</style>")[0].replace(/\r\n?/g
     @media(max-width:860px){.access {padding:14px 16px 26px}}
 `;
 const privateStyle = style + taskStyle.replace(/\r\n?/g, "\n");
-const privateScript = taskScript.replace(/\r\n?/g, "\n");
+const privateScript = (calendarScript + "\n" + taskScript).replace(/\r\n?/g, "\n");
 async function page(body, { status = 200, record, setup = false } = {}) {
     const css = record ? privateStyle : style;
     const policy = [
@@ -133,7 +134,7 @@ async function page(body, { status = 200, record, setup = false } = {}) {
 <body><main${record ? ' class="open"' : ""}>
 <nav><a href="https://keylun.top/">← Keylun Notes</a>
 ${record ? `<div class="switch" role="group" aria-label="私人栏目">
-<a href="#goals" aria-current="page">年度目标</a><a href="#tasks">待办清单<span id="pending" hidden></span></a></div>
+<a href="#goals" aria-current="page">年度目标</a><a href="#tasks">待办清单<span id="pending" hidden></span></a><a href="#calendar">日历</a></div>
 <form method="post" action="/logout"><button>退出登录</button></form>` : ""}</nav>
 <div class="panel" id="goals"><div class="scene">${record ? "<span>" + escape(record.year) + "</span>" : ""}
 <h1>${record ? escape(record.title) : "私人空间"}</h1></div>${body}</div>${record ? tasks : ""}</main>

@@ -25,7 +25,7 @@ const entry = await request(origin + "/");
 assert.equal(entry.status, 200);
 checkHeaders(entry);
 const home = normalize(await entry.text());
-assert(!/<dl\b|<script\b|type="password"|id="tasks"/i.test(home));
+assert(!/<dl\b|<script\b|type="password"|id="(?:tasks|calendar)"|href="#calendar"/i.test(home));
 assert(entry.headers.get("content-security-policy")?.includes("script-src 'none'"));
 checkHash(entry, home, "style");
 const configured = home.includes('href="/login"');

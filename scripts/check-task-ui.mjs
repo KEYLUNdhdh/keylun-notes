@@ -2,6 +2,7 @@
 // Route everything to the fixture Worker. No request is forwarded to a real account.
 import { createRequire } from "node:module";
 import assert from "node:assert/strict";
+import { checkCalendarUI } from "./check-calendar-ui.mjs";
 
 export async function checkTaskUI({ mf, origin, session, other }) {
     const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_LIB || "playwright");
@@ -137,6 +138,7 @@ export async function checkTaskUI({ mf, origin, session, other }) {
         assert((await el(".summary strong").allTextContents()).includes("第二个设备"), "Stale title before reload");
         await page.reload();
         await count(4);
+        await checkCalendarUI({ page, origin, el, click, fit, add, count, settled, screenshot });
         assert.equal(await page.evaluate(() => localStorage.length + sessionStorage.length), 0);
         assert.deepEqual(errors, []);
         console.log("Browser checks passed across 11 widths, including placeholder fit and conflict recovery before reload.");

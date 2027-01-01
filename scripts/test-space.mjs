@@ -126,7 +126,7 @@ for (const corrupt of [true, false]) {
         assert.equal((await request("/setup")).headers.get("location"), "/");
         const anon = await (await request("/", "__Host-space-session=bogus")).text();
         assert(anon.includes("/login") && !/demo-secret|<dl>|Private fixture|<script>/.test(anon));
-        assert(!anon.includes('id="tasks"'));
+        assert(!anon.includes('id="tasks"') && !anon.includes('id="calendar"'));
         assert.equal((await request("/api/tasks")).status, 401);
         const start = await request("/login");
         const url = new URL(start.headers.get("location"));
@@ -168,6 +168,7 @@ for (const corrupt of [true, false]) {
         assert.equal((await old()).headers.get("location"), origin + "/");
         assert.equal((await old("POST")).status, 410);
         assert(content.includes('id="tasks"') && content.includes('id="goals"'));
+        assert(content.includes('href="#calendar"') && content.includes('id="calendar"'));
         assert(opened.headers.get("content-security-policy").includes("connect-src 'self'"));
         const newSession = async () => getCookie(await request(callback, flow), "session");
         const other = await newSession();

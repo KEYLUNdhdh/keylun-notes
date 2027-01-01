@@ -11,7 +11,12 @@
         done: ["还没有完成记录", "勾选待办后，可以在这里查看或恢复。"],
     };
     let items = [], filter = "open", editing, undo, busy = false, ready = false, serial = 0;
-    let today;
+    let today, calendarView = false;
+    const calendar = createCalendar($, () => {
+        $("search").value = "";
+        if (!busy && !undo && ready && $("retry").hidden) feedback();
+        render();
+    });
     const dateString = d => [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"),
         String(d.getDate()).padStart(2, "0")].join("-");
     const matches = {
@@ -36,9 +41,16 @@
         today = dateString(now);
         $("day").textContent = now.toLocaleDateString("zh-CN", { month: "long", day: "numeric" });
         $("weekday").textContent = now.toLocaleDateString("zh-CN", { weekday: "long" });
-        $("list-title").textContent = labels[filter];
-        $("quick").hidden = filter === "done";
-        $("quick-title").placeholder = ({ today: "添加今天的待办…", star: "添加重要待办…" })[filter] || "添加一条待办…";
+        $("quick").hidden = !calendarView && filter === "done";
+        $("day-progress").hidden = !calendarView;
+        if (calendarView) {
+            calendar.paint(items, today, ready);
+            $("quick-title").placeholder = "添加当天待办…";
+        } else {
+            $("list-title").textContent = labels[filter];
+            $("quick-title").setAttribute("aria-label", "待办标题");
+            $("quick-title").placeholder = ({ today: "添加今天的待办…", star: "添加重要待办…" })[filter] || "添加一条待办…";
+        }
         for (const button of filters) {
             const key = button.dataset.filter;
             button.setAttribute("aria-pressed", key === filter);
@@ -50,13 +62,15 @@
             }
         }
         const query = $("search").value.trim().toLowerCase();
-        const rows = items.filter(t => matches[filter](t) &&
+        const rows = items.filter(t => (calendarView ? t.due === calendar.selected : matches[filter](t)) &&
             (t.title + "\n" + t.note).toLowerCase().includes(query));
-        rows.sort((a, b) => filter === "done" ? b.updated - a.updated :
+        rows.sort((a, b) => calendarView ? a.done - b.done || b.important - a.important || b.created - a.created :
+            filter === "done" ? b.updated - a.updated :
             (a.due || "z").localeCompare(b.due || "z") || b.important - a.important || b.created - a.created);
         $("rows").replaceChildren(...rows.map(row));
         $("empty").hidden = !ready || rows.length > 0;
-        const [title, hint] = query ? ["没有匹配的待办", "换个关键词，或切换清单看看。"] : hints[filter];
+        const [title, hint] = query ? ["没有匹配的待办", "换个关键词试试。"] :
+            calendarView ? ["当天暂无安排", "在上方输入标题，即可添加到这一天。"] : hints[filter];
         $("empty-title").textContent = title;
         $("empty-hint").textContent = hint;
     }
@@ -71,7 +85,7 @@
         summary.setAttribute("aria-label", "编辑 " + item.title);
         summary.onclick = () => showEditor(item);
         const due = summary.querySelector("time");
-        due.hidden = !item.due;
+        due.hidden = !item.due || calendarView;
         if (item.due) {
             const past = !item.done && item.due < today;
             due.dateTime = item.due;
@@ -84,19 +98,27 @@
         return li;
     }
     function switchPage() {
-        const active = location.hash === "#tasks";
+        const page = ["#calendar", "#tasks"].includes(location.hash) ? location.hash : "#goals";
+        const active = page !== "#goals";
+        if (calendarView !== (page === "#calendar")) $("search").value = "";
+        calendarView = page === "#calendar";
+        $("calendar").hidden = !calendarView;
+        $("lists").hidden = calendarView;
+        $("tasks").classList.toggle("calendar-view", calendarView);
         if (editor.open) editor.close();
         $("goals").hidden = active;
         $("tasks").hidden = !active;
         for (const link of document.querySelectorAll(".switch a")) {
-            if (link.hash === (active ? "#tasks" : "#goals")) link.setAttribute("aria-current", "page");
+            if (link.hash === page) link.setAttribute("aria-current", "page");
             else link.removeAttribute("aria-current");
         }
+        render();
         window.scrollTo(0, 0);
     }
     function draft() {
         return { id: crypto.randomUUID(), version: null, title: $("quick-title").value, note: "",
-            due: filter === "today" ? dateString(new Date()) : "", important: filter === "star", done: false };
+            due: calendarView ? calendar.selected : filter === "today" ? dateString(new Date()) : "",
+            important: !calendarView && filter === "star", done: false };
     }
     function showEditor(item) {
         if (busy) return;
@@ -164,24 +186,29 @@
         busy = true;
         const request = ++serial;
         const deleting = action === "delete";
+        const originalDay = calendarView && calendar.selected;
         const controls = document.querySelectorAll("#quick input, #quick button, #edit button, #edit input, #edit textarea, #undo");
         controls.forEach(el => { el.disabled = true; });
         feedback("正在保存…");
         try {
             const saved = deleting ? await api("DELETE", { id: item.id, version: item.version }) : await api("POST", item);
             if (request !== serial) return;
+            const changedDay = originalDay && calendarView && originalDay === calendar.selected &&
+                (action === "create" || action === "edit") && saved.due !== originalDay;
+            if (changedDay && saved.due) calendar.selected = saved.due;
             if (editor.open) editor.close();
             items = items.filter(t => t.id !== item.id);
             if (saved) items.push(saved);
             if (action === "create") {
                 $("quick-title").value = "";
                 $("search").value = "";
-                if (!matches[filter](saved)) filter = "open";
+                if (!calendarView && !matches[filter](saved)) filter = "open";
             }
             undo = deleting ? { ...item, version: null } :
                 action === "toggle" ? { ...saved, done: !saved.done } : null;
             render();
-            feedback(deleting ? "已删除" : action === "toggle" ? (saved.done ? "已完成" : "已恢复待办") :
+            feedback(changedDay && !saved.due ? "已保存到清单，未设日期。" :
+                deleting ? "已删除" : action === "toggle" ? (saved.done ? "已完成" : "已恢复待办") :
                 action === "undo" ? "已撤销" : "已保存");
         } catch (err) {
             if (request === serial) problem(err, true);
@@ -232,6 +259,5 @@
     });
     addEventListener("pageshow", event => { if (event.persisted) location.reload(); });
     switchPage();
-    render();
     refresh();
 })();

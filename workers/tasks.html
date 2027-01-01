@@ -9,7 +9,7 @@
         <symbol id="i-edit" viewBox="0 0 24 24"><path d="M11 4H6a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-5M17 4l3 3M9 15l4-1 8-8a2.1 2.1 0 0 0-3-3l-8 8Z"/></symbol>
         <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
     </svg>
-    <aside>
+    <aside id="lists">
         <div class="day"><strong id="day"></strong><span id="weekday"></span></div>
         <div class="filters" role="group" aria-label="筛选待办">
             <button data-filter="open" aria-pressed="true"><svg aria-hidden="true"><use href="#i-list"/></svg>待办<span>0</span></button>
@@ -18,9 +18,22 @@
             <button data-filter="done" aria-pressed="false"><svg aria-hidden="true"><use href="#i-done"/></svg>已完成<span>0</span></button>
         </div>
     </aside>
+    <aside id="calendar" aria-label="待办日历" hidden>
+        <div class="month-bar">
+            <h2 id="month-name" aria-live="polite"></h2>
+            <button id="month-today">今天</button>
+            <button id="month-prev" aria-label="上个月"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+            <button id="month-next" aria-label="下个月"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        </div>
+        <div class="weekdays" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+        <div id="dates" role="group" aria-labelledby="month-name"></div>
+        <div class="legend"><span class="planned">有待办</span><span class="finished">已完成</span></div>
+    </aside>
     <div class="list-pane">
         <header>
-            <h2 id="list-title">我的待办</h2>
+            <div class="list-heading"><h2 id="list-title" aria-live="polite">我的待办</h2>
+                <span id="day-progress" hidden></span>
+            </div>
             <label class="search"><svg aria-hidden="true"><use href="#i-search"/></svg>
                 <input type="search" id="search" aria-label="搜索标题和备注" placeholder="搜索待办" autocomplete="off" spellcheck="false">
             </label>
