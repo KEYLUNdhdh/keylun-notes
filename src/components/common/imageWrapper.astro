@@ -12,6 +12,8 @@ interface Props {
     class?: string;
     alt?: string;
     position?: string;
+    fit?: "cover" | "contain";
+    insetX?: number;
     basePath?: string;
     style?: string;
     loading?: "lazy" | "eager";
@@ -50,8 +52,11 @@ if (isLocal) {
     }
 }
 
-const imageClass = "w-full h-full object-cover";
-const imageStyle = `object-position: ${position}`;
+const imageClass = Astro.props.fit === "contain"
+    ? "w-full h-full object-contain bg-white p-3"
+    : "w-full h-full object-cover";
+const imageStyle = `object-position: ${position}` +
+    (Astro.props.insetX ? `; object-view-box: inset(0 ${Astro.props.insetX}%)` : "");
 ---
 
 <div id={id} class:list={[className, 'overflow-hidden relative']} style={style}>

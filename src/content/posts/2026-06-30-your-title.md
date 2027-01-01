@@ -3,7 +3,14 @@ title: 个人向算法模板
 published: 2026-06-30
 updated: 2026-06-30
 description: 这是我的算法竞赛常用模板，重点参考了 jiangly 老师的码风，更加偏向现代 C++.
-cover: /assets/posts/covers/algorithm-kit.webp
+cover: /assets/posts/covers/Path_compression.svg
+coverFit: contain
+coverCredit:
+  title: 并查集路径压缩
+  author: Pedant1110
+  source: https://commons.wikimedia.org/wiki/File:Path_compression.svg
+  license: CC0 1.0
+  licenseUrl: https://creativecommons.org/publicdomain/zero/1.0/
 coverInContent: false
 category: Algorithm
 tags:

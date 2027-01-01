@@ -33,6 +33,16 @@ const postsCollection = defineCollection({
         updated: optionalDateSchema,
         description: z.string().optional().default(""),
         cover: z.string().optional().default(""),
+        coverFit: z.enum(["cover", "contain"]).default("cover"),
+        // Hide blank side margins in the card only, as a percentage per side.
+        coverInsetX: z.number().min(0).lt(50).optional(),
+        coverCredit: z.object({
+            title: z.string(),
+            author: z.string(),
+            source: z.string().url(),
+            license: z.string(),
+            licenseUrl: z.string().url(),
+        }).optional(),
         coverInContent: z.boolean().optional().default(false),
         category: categorySchema,
         tags: tagsSchema,

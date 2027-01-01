@@ -1,7 +1,13 @@
 ---
 title: Agent 答错了，还是题出坏了？聊聊好数据和好环境
 published: 2026-12-13
-cover: /assets/posts/covers/agent-calendar.webp
+cover: /assets/posts/covers/Calendar_image.jpg
+coverCredit:
+  title: 日历摄影
+  author: Basti93
+  source: https://commons.wikimedia.org/wiki/File:Calendar_image.jpg
+  license: CC0 1.0
+  licenseUrl: https://creativecommons.org/publicdomain/zero/1.0/
 coverInContent: false
 description: 从一次读书会改期出发，给评分器出六道题，再结合五篇论文聊聊 Agent 的任务设计、环境可靠性和训练价值。
 category: AI Agent

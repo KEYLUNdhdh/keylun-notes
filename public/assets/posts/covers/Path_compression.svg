@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="275" viewBox="0 0 680 275" font-family="sans-serif" font-size="16">
+  <title>Path compression example</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#333"/>
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#c00"/>
+    </marker>
+  </defs>
+  <style>
+    .node { fill: #fff; stroke: #333; stroke-width: 2; }
+    .root { fill: #ffe9a8; stroke: #333; stroke-width: 2; }
+    .lbl { text-anchor: middle; dominant-baseline: central; }
+    .edge { stroke: #333; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+    .new { stroke: #c00; stroke-width: 2; fill: none; marker-end: url(#arrowRed); }
+    .cap { text-anchor: middle; font-size: 15px; }
+    .head { text-anchor: middle; font-size: 17px; font-weight: bold; }
+  </style>
+
+  <!-- 左: 圧縮前（a→b→c→d の鎖） -->
+  <text class="head" x="100" y="28">Before Find(a)</text>
+  <circle class="root" cx="100" cy="65" r="20"/><text class="lbl" x="100" y="65">d</text>
+  <circle class="node" cx="100" cy="125" r="20"/><text class="lbl" x="100" y="125">c</text>
+  <circle class="node" cx="100" cy="185" r="20"/><text class="lbl" x="100" y="185">b</text>
+  <circle class="node" cx="100" cy="245" r="20"/><text class="lbl" x="100" y="245">a</text>
+  <path class="edge" d="M 100 105 L 100 87"/>
+  <path class="edge" d="M 100 165 L 100 147"/>
+  <path class="edge" d="M 100 225 L 100 207"/>
+
+  <!-- 中央の矢印 -->
+  <path d="M 230 125 L 330 125" stroke="#333" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+  <text class="cap" x="280" y="112">Find(a)</text>
+
+  <!-- 右: 圧縮後 -->
+  <text class="head" x="500" y="28">After Find(a)</text>
+  <circle class="root" cx="500" cy="60" r="20"/><text class="lbl" x="500" y="60">d</text>
+  <circle class="node" cx="420" cy="170" r="20"/><text class="lbl" x="420" y="170">c</text>
+  <circle class="node" cx="500" cy="170" r="20"/><text class="lbl" x="500" y="170">b</text>
+  <circle class="node" cx="580" cy="170" r="20"/><text class="lbl" x="580" y="170">a</text>
+  <path class="new" d="M 427 151 L 493 79"/>
+  <path class="new" d="M 500 150 L 500 82"/>
+  <path class="new" d="M 573 151 L 507 79"/>
+  <text class="cap" x="500" y="225">All nodes point directly to root d</text>
+</svg>

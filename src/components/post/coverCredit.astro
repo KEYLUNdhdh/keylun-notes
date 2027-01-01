@@ -1,0 +1,25 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+    credit: NonNullable<CollectionEntry<"posts">["data"]["coverCredit"]>;
+}
+
+const { credit } = Astro.props;
+---
+
+<p class="cover-credit text-sm text-75 leading-relaxed" data-pagefind-ignore>
+    封面 · <a href={credit.source} target="_blank" rel="noopener noreferrer">{credit.title}</a>
+    <span>（{credit.author}）</span>
+    <a href={credit.licenseUrl} target="_blank" rel="license noopener noreferrer">{credit.license}</a>
+</p>
+
+<style>
+    .cover-credit a {
+        text-decoration: underline;
+        text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+        text-underline-offset: 0.2em;
+        white-space: nowrap;
+    }
+    .cover-credit a:hover { color: var(--primary); }
+</style>

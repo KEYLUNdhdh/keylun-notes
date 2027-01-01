@@ -3,7 +3,15 @@ title: 大规模二分图上的高效 Top-k s-biplex 搜索
 published: 2026-07-02
 updated: 2026-12-12
 description: 从 MVBP 分支树推到 FastMVBP 的两跳分解、单侧界与渐进搜索，再读懂论文里的消融实验。
-cover: /assets/posts/covers/biplex.webp
+cover: /assets/posts/大规模二分图上的高效-top-k-s-biplex-搜索/fig1.png
+coverFit: contain
+coverInsetX: 25
+coverCredit:
+  title: FastMVBP 图 1
+  author: Xu 等
+  source: https://arxiv.org/pdf/2409.18473v2#page=3
+  license: CC BY 4.0
+  licenseUrl: https://creativecommons.org/licenses/by/4.0/
 coverInContent: false
 category: Algorithm
 tags:

@@ -10,6 +10,7 @@ import { i18n } from "@i18n/translation";
 import I18nKey from "@i18n/i18nKey";
 import ImageWrapper from "@components/common/imageWrapper.astro";
 import PostMetadata from "./postMeta.astro";
+import CoverCredit from "./coverCredit.astro";
 
 
 interface Props {
@@ -30,6 +31,8 @@ const {
     updated,
     description,
     cover,
+    coverCredit,
+    coverFit,
     tags,
     category,
     pinned,
@@ -83,6 +86,7 @@ const defaultCoverGradient = "linear-gradient(135deg, color-mix(in oklch, oklch(
                 {remarkPluginFrontmatter.minutes} {" " + i18n(remarkPluginFrontmatter.minutes === 1 ? I18nKey.minuteCount : I18nKey.minutesCount)}
             </div>
         </div>
+        {hasCover && coverCredit && <div class="mt-2"><CoverCredit credit={coverCredit} /></div>}
     </div>
 
     <a href={url} aria-label={title} class:list={["group",
@@ -98,7 +102,8 @@ const defaultCoverGradient = "linear-gradient(135deg, color-mix(in oklch, oklch(
             </Icon>
         </div>
         {hasCover ? (
-            <ImageWrapper src={cover} basePath={imageBaseDir} alt="Cover Image of the Post"
+            <ImageWrapper src={cover} basePath={imageBaseDir} fit={coverFit}
+                insetX={entry.data.coverInsetX} alt={coverCredit?.title || title}
                 class="w-full h-full">
             </ImageWrapper>
         ) : (

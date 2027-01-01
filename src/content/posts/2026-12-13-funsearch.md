@@ -1,7 +1,14 @@
 ---
 title: FunSearch 论文精读：贪心顺序能让大模型来写吗？
 published: 2026-12-13
-cover: /assets/posts/covers/funsearch.webp
+cover: /assets/posts/funsearch/fun3-original.png
+coverFit: contain
+coverCredit:
+  title: FunSearch 图 3
+  author: Romera-Paredes 等
+  source: https://www.nature.com/articles/s41586-023-06924-6#Fig3
+  license: CC BY 4.0
+  licenseUrl: https://creativecommons.org/licenses/by/4.0/
 coverInContent: false
 description: 从一个加不进第 257 个点的贪心解出发，拆解 DeepMind 的程序搜索，再用 Python 核验论文公开的 512 个八维向量。
 category: AI4CO

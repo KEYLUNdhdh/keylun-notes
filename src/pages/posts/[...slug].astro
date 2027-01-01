@@ -18,6 +18,7 @@ import Markdown from "@components/common/markdown.astro";
 import ImageWrapper from "@components/common/imageWrapper.astro";
 import PasswordProtection from "@components/common/passwordProtection.astro";
 import PostMetadata from "@components/post/postMeta.astro";
+import CoverCredit from "@components/post/coverCredit.astro";
 import Comment from "@components/comment.astro";
 import GridLayout from "@layouts/grid.astro";
 
@@ -197,6 +198,7 @@ const jsonLd = {
                     category={entry.data.category}
                     postUrl={getPostUrl(entry)}
                 />
+                {entry.data.cover && entry.data.coverCredit && <CoverCredit credit={entry.data.coverCredit} />}
                 {
                     (!entry.data.cover || (entry.data.cover && !entry.data.coverInContent)) && (
                         <div class="mt-4 border-(--line-divider) border-dashed border-b mb-5" />
