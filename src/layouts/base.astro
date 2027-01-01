@@ -236,6 +236,10 @@ const { enabled: analyticsEnabled, code: analyticsCode } = getAnalyticsConfig();
         <!-- 页面内容 -->
         <slot />
         <!-- Analytics -->
+        <script>
+            import { watchVisits } from "../scripts/visits.js";
+            watchVisits(window, document);
+        </script>
         {analyticsEnabled && analyticsCode && <Fragment set:html={analyticsCode} />}
         <!-- Music Player - 仅在启用时加载 -->
         {musicPlayerConfig.enable && <MusicPlayer client:idle />}

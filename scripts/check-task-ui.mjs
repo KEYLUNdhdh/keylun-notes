@@ -32,6 +32,7 @@ export async function checkTaskUI({ mf, origin, session, other }) {
                 body: Buffer.from(await response.arrayBuffer()) });
         });
         const page = await context.newPage();
+        page.setDefaultTimeout(0);
         page.on("pageerror", e => errors.push(e.message));
         page.on("console", msg => { if (/Content Security Policy/i.test(msg.text())) errors.push("CSP"); });
         const el = s => page.locator(s);
@@ -139,6 +140,25 @@ export async function checkTaskUI({ mf, origin, session, other }) {
         await page.reload();
         await count(4);
         await checkCalendarUI({ page, origin, el, click, fit, add, count, settled, screenshot });
+        await click('a[href="#visitors"]');
+        await el("#visit-data").waitFor({state:"visible"});
+        assert.equal(await el("#visit-today").innerText(), "1");
+        assert.equal(await el("#visit-posts a").innerText(), "测试文章");
+        assert.equal(await el("#visit-bars button").count(), 7);
+        await el('[data-days="30"]').click();
+        assert.equal(await el("#visit-bars button").count(), 30);
+        for (const width of [1280, 810, 520, 390, 320]) {
+            await page.setViewportSize({ width, height: 850 });
+            assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "Visitor overflow " + width);
+            assert(await page.evaluate(() => [...document.querySelectorAll("#visit-bars svg")].every(s => s.clientWidth > 0)));
+            if (width === 1280 || width === 390) await screenshot("visitors-" + width);
+        }
+        await el('[data-days="1"]').click();
+        assert(await el("#visit-chart").isHidden());
+        await el('#visit-refresh').click();
+        await page.waitForFunction(() => document.querySelector("#visit-status").textContent.startsWith("更新于"));
+        await click('a[href="#goals"]');
+        assert(await el("#visitors").isHidden());
         assert.equal(await page.evaluate(() => localStorage.length + sessionStorage.length), 0);
         assert.deepEqual(errors, []);
         console.log("Browser checks passed across 11 widths, including placeholder fit and conflict recovery before reload.");

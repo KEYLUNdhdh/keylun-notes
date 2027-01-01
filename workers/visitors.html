@@ -1,0 +1,39 @@
+<section id="visitors" hidden aria-labelledby="visit-title">
+    <header>
+        <div><h2 id="visit-title">访客统计</h2><div class="caption">keylun.top · 北京时间</div></div>
+        <div class="controls">
+            <div role="group" aria-label="统计时段">
+                <button data-days="1" aria-pressed="false">今天</button>
+                <button data-days="7" aria-pressed="true">近 7 天</button>
+                <button data-days="30" aria-pressed="false">近 30 天</button>
+            </div>
+            <button id="visit-refresh">刷新</button>
+        </div>
+    </header>
+    <div class="caption" role="status" id="visit-status"></div>
+    <a id="visit-login" href="/login" hidden>重新登录</a>
+    <div id="visit-data" hidden>
+        <div class="metrics">
+            <div>今日访客<strong id="visit-today"></strong></div>
+            <div>今日浏览量<strong id="visit-views"></strong></div>
+            <div><span id="period-label"></span><strong id="visit-total"></strong></div>
+        </div>
+        <div id="visit-chart">
+            <div class="chart-title"><h3>每日趋势</h3><span>访客</span><span>浏览量</span></div>
+            <div id="visit-bars"></div>
+            <p id="visit-point" class="caption" aria-live="polite"></p>
+        </div>
+        <div id="visit-empty" hidden>这个时段还没有记录到符合条件的浏览。</div>
+        <div class="rankings">
+            <section><h3>热门文章 <small>浏览量</small></h3><ol id="visit-posts"></ol></section>
+            <section><h3>首次来源 <small>访客人次</small></h3><ol id="visit-sources"></ol></section>
+            <section><h3>国家和地区 <small>访客人次</small></h3><ol id="visit-regions"></ol></section>
+        </div>
+    </div>
+    <details>
+        <summary>统计口径与站主排除</summary>
+        <p>仅统计正式博客上有点击、按键、触摸或滚轮操作的页面。同一页多次操作只记一次浏览。过滤已识别的自动化、爬虫和预加载，尊重 DNT 和 GPC 隐私设置。</p>
+        <p>同一浏览器每天用随机标识去重，跨天重新计算。来源和地区取当天第一次互动，地区按网络出口估算。每天零点汇总，保留 30 天。未采集的历史时段没有数据。</p>
+        <p>登录后会为当前浏览器设置一年有效的排除标记，并移除本浏览器当天的记录。换设备、换浏览器或清除 Cookie 后，请重新登录一次。</p>
+    </details>
+</section>

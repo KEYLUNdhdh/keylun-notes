@@ -1,0 +1,61 @@
+#visitors {
+    padding:clamp(16px,3.2vw,34px); background:var(--paper); border:1px solid var(--line);
+    border-radius:26px; box-shadow:0 20px 60px #06112b16;
+}
+#visitors header, #visitors .controls, #visitors [role=group], #visitors .chart-title,
+#visitors li, #visitors h3 {display:flex; align-items:center; gap:10px}
+#visitors header, #visitors li, #visitors h3 {justify-content:space-between}
+#visitors header {flex-wrap:wrap}
+#visitors h2, #visitors h3 {margin:0}
+#visitors h2 {font-size:23px}
+#visitors h3 {font-size:16px}
+#visitors .caption, #visitors small, #visitors details {color:var(--muted);font-size:13px;font-weight:400}
+#visit-status {margin:6px 0}
+#visitors [role=group] {gap:2px; background:var(--wash); padding:4px; border-radius:12px}
+#visitors button {font-size:14px;padding:6px 12px; margin:0; height:auto; width:auto}
+#visitors [data-days] {border:0; background:transparent; color:var(--muted)}
+#visitors [aria-pressed=true] {background:var(--blue);color:white}
+#visitors .metrics, #visitors .rankings {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px;margin-top:18px}
+#visitors .metrics div {padding:16px 20px;border-radius:16px;background:var(--wash);color:var(--muted);font-size:14px}
+#visitors .metrics div:first-child {background:var(--tint)}
+#visitors .metrics strong {display:block;font-size:clamp(23px,3vw,32px);color:var(--accent);font-variant-numeric:tabular-nums}
+#visitors .rankings {grid-template-columns:1.4fr 1fr 1fr}
+#visitors .rankings section, #visit-chart {border:1px solid var(--line);border-radius:16px;padding:16px}
+#visitors ol {margin:8px 0 0;padding:0}
+#visitors li {border-top:1px solid var(--line);padding:9px 0; font-size:14px; color:var(--muted);align-items:baseline;overflow-wrap:anywhere}
+#visitors li strong {font-variant-numeric:tabular-nums; flex:none; color:var(--accent)}
+#visitors details {margin-top:18px}
+#visitors summary {cursor:pointer}
+#visit-chart {margin-top:16px;--second:light-dark(#198776,#67d5bd)}
+#visit-chart h3 {margin-right:auto}
+#visit-chart span {font-size:12px;color:var(--muted)}
+#visit-chart span::before {content:"";display:inline-block;border-radius:3px;background:var(--accent);width:9px;height:9px;margin-right:5px}
+#visit-chart span:last-child::before {background:var(--second)}
+#visit-bars {display:flex;justify-content:space-between;margin-top:16px;padding:0 12px}
+#visit-bars button {flex:1;min-width:0; display:grid;justify-items:center; grid-template-columns:minmax(0,1fr);border:0;padding:0;background:none}
+#visit-bars button:hover, #visit-bars button:focus-visible {background:var(--wash)}
+#visit-bars svg {width:85%;max-width:38px;height:120px;fill:var(--accent)}
+#visit-bars rect + rect {fill:var(--second)}
+#visit-bars small {border-top:1px solid var(--line);width:100%;display:flex;justify-content:center;font-size:12px;padding-top:6px;white-space:nowrap}
+#visit-point {text-align:center;margin:10px 0 0}
+#visit-empty {background:var(--wash);padding:24px;text-align:center;margin-top:16px;color:var(--muted);border-radius:14px;font-size:14px}
+@media(max-width:850px) {
+    #visitors .rankings {grid-template-columns:1fr}
+    .open .switch a {padding-inline:6px;flex:1}
+    .open .switch a:nth-child(3) {flex:.65}
+    .open .switch a:nth-child(2) {flex:1.4}
+}
+@media(max-width:520px) {
+    #visitors .metrics {gap:5px}
+    #visitors .metrics div {font-size:12px;padding:10px 5px;text-align:center;border-radius:10px}
+    #visitors .controls {gap:6px}
+    #visitors .controls button {padding:6px 8px;font-size:13px}
+    #visitors #visit-chart {padding:12px 6px}
+    #visit-bars small {font-size:10px}
+    #visit-bars {padding-inline:8px}
+    .open .switch a {padding-inline:2px;font-size:13px}
+}
+@media(max-width:360px) {
+    .open .switch {display:grid;grid-template-columns:1fr 1fr}
+    #visitors .controls {flex-wrap:wrap}
+}

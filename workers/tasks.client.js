@@ -98,16 +98,17 @@
         return li;
     }
     function switchPage() {
-        const page = ["#calendar", "#tasks"].includes(location.hash) ? location.hash : "#goals";
-        const active = page !== "#goals";
+        const page = ["#calendar", "#tasks", "#visitors"].includes(location.hash) ? location.hash : "#goals";
         if (calendarView !== (page === "#calendar")) $("search").value = "";
         calendarView = page === "#calendar";
         $("calendar").hidden = !calendarView;
         $("lists").hidden = calendarView;
         $("tasks").classList.toggle("calendar-view", calendarView);
         if (editor.open) editor.close();
-        $("goals").hidden = active;
-        $("tasks").hidden = !active;
+        $("goals").hidden = page !== "#goals";
+        $("tasks").hidden = page !== "#tasks" && !calendarView;
+        $("visitors").hidden = page !== "#visitors";
+        if (page === "#visitors") loadVisitors();
         for (const link of document.querySelectorAll(".switch a")) {
             if (link.hash === page) link.setAttribute("aria-current", "page");
             else link.removeAttribute("aria-current");

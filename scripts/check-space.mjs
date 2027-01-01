@@ -25,7 +25,7 @@ const entry = await request(origin + "/");
 assert.equal(entry.status, 200);
 checkHeaders(entry);
 const home = normalize(await entry.text());
-assert(!/<dl\b|<script\b|type="password"|id="(?:tasks|calendar)"|href="#calendar"/i.test(home));
+assert(!/<dl\b|<script\b|type="password"|id="(?:tasks|calendar|visitors)"|href="#(?:calendar|visitors)"/i.test(home));
 assert(entry.headers.get("content-security-policy")?.includes("script-src 'none'"));
 checkHash(entry, home, "style");
 const configured = home.includes('href="/login"');
@@ -54,6 +54,10 @@ for (const route of ["/register", "/callback", "/legacy"]) {
     assert(!(await r.text()).includes("<dl>"));
 }
 const response = await request(old);
+const visitors = await request(origin + "/api/visitors");
+assert.equal(visitors.status, 401, "Visitor statistics must require a session");
+checkHeaders(visitors);
+assert.equal(await visitors.text(), "");
 const tasks = await request(origin + "/api/tasks");
 assert.equal(tasks.status, 401, "Task endpoint must require a session");
 checkHeaders(tasks);

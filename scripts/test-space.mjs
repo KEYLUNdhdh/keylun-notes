@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import build from "./build-with-pagefind.cjs";
 import { fromWrangler, bundle, runtime } from "./space-worker.mjs";
 import { testTasks } from "./test-tasks.mjs";
+import { testVisitors } from "./test-visitors.mjs";
 const { Miniflare } = fromWrangler("miniflare");
 const owner = 186385901;
 const origin = "https://me.keylun.top";
@@ -44,6 +45,7 @@ const script = await bundle();
 const proof = randomBytes(32).toString("base64");
 const legacy = JSON.stringify({ verifier: sha(proof), payload: "old-fixture" });
 const pages = await bundle("functions/me.js");
+const visits = await bundle("functions/visit.js");
 const pagesScript = pages + `
 export default {
     fetch(request, env) {
@@ -60,6 +62,8 @@ const oldUrl = "https://keylun.top/me/";
 for (const corrupt of [true, false]) {
     let calls = 0, appOwner = 42, userId = 42, challenge, redirected = false;
     const mf = new Miniflare({
+        // Do not inherit a cached bot score from the machine running the test.
+        cf: { country: "CN", botManagement: { score: 99, verifiedBot: false } },
         port: 0, host: "127.0.0.1", workers: [{
         name: "space", modules: true, script, compatibilityDate: runtime,
         bindings: corrupt ? { ...bindings, SPACE_PAYLOAD: "AAAA" } : bindings,
@@ -86,6 +90,10 @@ for (const corrupt of [true, false]) {
     }, {
         name: "pages", modules: true, script: pagesScript, compatibilityDate: runtime, routes: ["keylun.top/*"],
         bindings: { PERSONAL_SPACE: legacy }, serviceBindings: { SPACE: "space" },
+    }, {
+        name: "visits", modules: true, compatibilityDate: runtime, routes: ["keylun.top/visit"],
+        script: visits + "\nexport default {fetch(request,env){return onRequest({request,env})}}",
+        serviceBindings: { SPACE: "space" },
     }] });
     const service = { fetch: url => mf.dispatchFetch(url) };
     const request = (path, cookie = "", method = "GET", from = origin) =>
@@ -172,6 +180,7 @@ for (const corrupt of [true, false]) {
         assert(opened.headers.get("content-security-policy").includes("connect-src 'self'"));
         const newSession = async () => getCookie(await request(callback, flow), "session");
         const other = await newSession();
+        await testVisitors({ request, mf, session, opened });
         await testTasks({ mf, origin, session, other });
         if (process.argv.includes("--ui")) {
             const { checkTaskUI } = await import("./check-task-ui.mjs");
@@ -180,6 +189,7 @@ for (const corrupt of [true, false]) {
         assert.equal((await request("/logout", session, "POST", "https://other.test")).status, 403);
         assert.equal((await request("/logout", session, "POST")).status, 303);
         assert.equal((await request("/api/tasks", session)).status, 401);
+        assert.equal((await request("/api/visitors", session)).status, 401);
         assert.equal((await request("/api/tasks", session, "POST")).status, 401);
         assert.equal((await request("/api/tasks", other)).status, 200);
         assert(!(await (await request("/", session)).text()).includes("Private fixture"));

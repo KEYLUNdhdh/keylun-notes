@@ -6,6 +6,11 @@ import taskStyle from "./tasks.css";
 import taskScript from "./tasks.client.js";
 import calendarScript from "./calendar.client.js";
 import { taskApi, taskKey } from "./tasks.js";
+import { updateMetrics } from "./visitors.js";
+import { browserId, dayNumber, excludeOwner } from "./visit-cookies.js";
+import visitors from "./visitors.html";
+import visitorStyle from "./visitors.css";
+import visitorScript from "./visitors.client.js";
 
 const ORIGIN = "https://me.keylun.top";
 const OWNER = 186385901;
@@ -23,6 +28,8 @@ const escape = s => s.replaceAll("&", "&amp;").replaceAll('"', "&quot;")
 // The encrypted client, session digests, cutover flag and sealed tasks have separate keys.
 // These methods are available to the bound Worker, never as public HTTP endpoints.
 export class SpaceAuth extends DurableObject {
+    metrics(action, event) { return updateMetrics(this.ctx.storage, action, event); }
+    alarm() { return updateMetrics(this.ctx.storage, "rollover"); }
     get store() { return this.ctx.storage.kv; }
     app() { return this.store.get("app"); }
     register(app) {
@@ -117,8 +124,8 @@ const style = template.split("<style>")[1].split("</style>")[0].replace(/\r\n?/g
     .access a:hover,.access button:hover {background:#26589f;text-decoration:none}
     @media(max-width:860px){.access {padding:14px 16px 26px}}
 `;
-const privateStyle = style + taskStyle.replace(/\r\n?/g, "\n");
-const privateScript = (calendarScript + "\n" + taskScript).replace(/\r\n?/g, "\n");
+const privateStyle = style + (taskStyle + "\n" + visitorStyle).replace(/\r\n?/g, "\n");
+const privateScript = [calendarScript, visitorScript, taskScript].join("\n").replace(/\r\n?/g, "\n");
 async function page(body, { status = 200, record, setup = false } = {}) {
     const css = record ? privateStyle : style;
     const policy = [
@@ -134,10 +141,10 @@ async function page(body, { status = 200, record, setup = false } = {}) {
 <body><main${record ? ' class="open"' : ""}>
 <nav><a href="https://keylun.top/">← Keylun Notes</a>
 ${record ? `<div class="switch" role="group" aria-label="私人栏目">
-<a href="#goals" aria-current="page">年度目标</a><a href="#tasks">待办清单<span id="pending" hidden></span></a><a href="#calendar">日历</a></div>
+<a href="#goals" aria-current="page">年度目标</a><a href="#tasks">待办清单<span id="pending" hidden></span></a><a href="#calendar">日历</a><a href="#visitors">访客统计</a></div>
 <form method="post" action="/logout"><button>退出登录</button></form>` : ""}</nav>
 <div class="panel" id="goals"><div class="scene">${record ? "<span>" + escape(record.year) + "</span>" : ""}
-<h1>${record ? escape(record.title) : "私人空间"}</h1></div>${body}</div>${record ? tasks : ""}</main>
+<h1>${record ? escape(record.title) : "私人空间"}</h1></div>${body}</div>${record ? tasks + visitors : ""}</main>
 ${record ? "<script>" + privateScript + "</script>" : ""}</body></html>`;
     return new Response(html, { status, headers: { ...headers, "Content-Type": "text/html; charset=utf-8",
         "Content-Security-Policy": policy } });
@@ -211,6 +218,11 @@ async function callback(query, req, app, auth) {
 }
 async function handle(req, env) {
     const url = new URL(req.url);
+    const traffic = () => env.AUTH.getByName("public-blog-visits:v1");
+    if (req.url === "https://metrics.internal/count" && req.method === "POST") {
+        await traffic().metrics("view", await req.json());
+        return empty(204);
+    }
     const auth = env.AUTH.getByName("owner:" + OWNER);
     // Only the Pages service binding uses this host. It cannot return data or change state.
     if (req.url === "https://status.internal/legacy" && req.method === "GET") {
@@ -219,6 +231,15 @@ async function handle(req, env) {
     if (url.origin !== ORIGIN) return empty(404);
     const path = url.pathname;
     const session = readCookie(req, "session");
+    if (path === "/api/visitors") {
+        if (!session || !await auth.active(await digest(session))) return empty(401);
+        if (req.method !== "GET") return empty(405);
+        const id = browserId(req, dayNumber(Date.now()));
+        if (id) await traffic().metrics("forget", { id });
+        return Response.json(await traffic().metrics("report"), {
+            headers: { ...headers, "Set-Cookie": excludeOwner },
+        });
+    }
     if (path === "/api/tasks") {
         const hash = session && await digest(session);
         if (!hash || !await auth.active(hash)) return empty(401);
@@ -252,7 +273,12 @@ async function handle(req, env) {
     const rows = record.items.map(({ label, text }) => `<div><dt>${escape(label)}</dt><dd>${escape(text)}</dd></div>`);
     const response = await page("<dl>" + rows.join("") + "</dl>", { record });
     // Never retire the legacy endpoint on registration, an OAuth redirect or a failed read.
-    return await auth.confirmRead(hash) ? response : denied();
+    if (!await auth.confirmRead(hash)) return denied();
+    response.headers.append("Set-Cookie", excludeOwner);
+    const id = browserId(req, dayNumber(Date.now()));
+    // A metrics outage cannot block access to private content. The panel also reconciles on read.
+    if (id) await traffic().metrics("forget", { id }).catch(() => {});
+    return response;
 }
 
 export default {
