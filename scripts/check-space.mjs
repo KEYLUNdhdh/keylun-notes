@@ -1,25 +1,72 @@
-// Password-free production check. Stop before entering any credentials if this fails.
+// Anonymous checks only. Require --github after the owner has completed the first sign-in.
 import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 
-const url = "https://keylun.top/me/";
-const request = { redirect: "error", signal: AbortSignal.timeout(20000) };
-const response = await fetch(url, request);
-assert.equal(response.status, 200);
-const template = await readFile(new URL("../src/private/space.html", import.meta.url), "utf8");
+const origin = "https://me.keylun.top";
+const old = "https://keylun.top/me/";
 const normalize = value => value.replace(/\r\n?/g, "\n");
-assert(normalize(await response.text()) === normalize(template), "Login page was changed in transit");
-const policy = response.headers.get("content-security-policy") || "";
-for (const tag of ["script", "style"]) {
-    const [block, extra] = normalize(template).split(`<${tag}>`).slice(1);
+const request = (url, options = {}) => fetch(url, {
+    ...options, redirect: "manual", signal: AbortSignal.timeout(25000),
+});
+function checkHeaders(r) {
+    const cache = r.headers.get("cache-control") || "";
+    assert(cache.includes("private") && cache.includes("no-store") && cache.includes("no-transform"));
+    assert(r.headers.get("x-robots-tag")?.includes("noindex"));
+}
+function checkHash(r, html, tag) {
+    const [block, extra] = html.split(`<${tag}>`).slice(1);
     assert(block && !extra, `Expected one inline ${tag}`);
     const hash = createHash("sha256").update(block.split(`</${tag}>`)[0]).digest("base64");
+    const policy = r.headers.get("content-security-policy") || "";
     assert(policy.split(";").some(part => part.trim() === `${tag}-src 'sha256-${hash}'`));
 }
-const cache = response.headers.get("cache-control") || "";
-assert(cache.includes("private") && cache.includes("no-store") && cache.includes("no-transform"));
-assert(response.headers.get("x-robots-tag")?.includes("noindex"));
-const denied = await fetch(url, { ...request, method: "POST", headers: { Origin: new URL(url).origin } });
-assert(denied.status === 401 && (await denied.text()) === "", "Unexpected anonymous POST response");
-console.log("Private route verified: unchanged login page, restrictive CSP, anonymous access denied.");
+const entry = await request(origin + "/");
+assert.equal(entry.status, 200);
+checkHeaders(entry);
+const home = normalize(await entry.text());
+assert(!/<dl\b|<script\b|type="password"/i.test(home));
+assert(entry.headers.get("content-security-policy")?.includes("script-src 'none'"));
+checkHash(entry, home, "style");
+const configured = home.includes('href="/login"');
+const setup = await request(origin + "/setup");
+if (configured) {
+    assert.equal(setup.status, 303);
+    assert.equal(setup.headers.get("location"), "/");
+    const login = await request(origin + "/login");
+    assert.equal(login.status, 303);
+    const target = new URL(login.headers.get("location"));
+    assert.equal(target.origin + target.pathname, "https://github.com/login/oauth/authorize");
+    assert.equal(target.searchParams.get("redirect_uri"), origin + "/callback");
+    assert.equal(target.searchParams.get("code_challenge_method"), "S256");
+    assert(!target.searchParams.has("scope"));
+} else {
+    assert(home.includes("GitHub 登录尚未启用"));
+    assert.equal(setup.status, 200);
+    checkHeaders(setup);
+    const html = normalize(await setup.text());
+    checkHash(setup, html, "style");
+    assert(html.includes("https://github.com/settings/apps/new?state=") && !/<dl\b|<script\b/.test(html));
+}
+for (const route of ["/register", "/callback", "/legacy"]) {
+    const r = await request(origin + route);
+    assert.equal(r.status, route === "/legacy" ? 404 : 403);
+    assert(!(await r.text()).includes("<dl>"));
+}
+const response = await request(old);
+checkHeaders(response);
+const retired = response.status === 302;
+if (retired) {
+    assert(configured);
+    assert.equal(response.headers.get("location"), origin + "/");
+} else {
+    assert.equal(response.status, 200);
+    const template = normalize(await readFile(new URL("../src/private/space.html", import.meta.url), "utf8"));
+    assert(normalize(await response.text()) === template, "Password page changed in transit");
+    for (const tag of ["script", "style"]) checkHash(response, template, tag);
+}
+const denied = await request(old, { method: "POST", headers: { Origin: new URL(old).origin } });
+assert.equal(denied.status, retired ? 410 : 401);
+assert.equal(await denied.text(), "");
+console.log("GitHub app registered:", configured, "| Password route retired:", retired);
+if (process.argv.includes("--github")) assert(retired, "Awaiting first successful owner-only page view");

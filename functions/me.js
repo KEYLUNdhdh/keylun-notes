@@ -20,9 +20,21 @@ async function inlineHash(tag) {
 export async function onRequest({ request, env }) {
     const url = new URL(request.url);
     const local = url.hostname === "127.0.0.1" || url.hostname === "localhost";
-    if ((!local && url.origin !== "https://keylun.top") || !env.PERSONAL_SPACE) {
+    if (!local && url.origin !== "https://keylun.top") {
         return new Response(null, { status: 404, headers });
     }
+    if (!local) {
+        // Check every request. An absent binding or a failed read must never re-enable passwords.
+        const state = await env.SPACE?.fetch("https://status.internal/legacy").catch(() => null);
+        if (state?.status === 410) {
+            if (request.method === "GET" || request.method === "HEAD") {
+                return new Response(null, { status: 302, headers: { ...headers, Location: "https://me.keylun.top/" } });
+            }
+            return new Response(null, { status: 410, headers });
+        }
+        if (state?.status !== 204) return new Response(null, { status: 503, headers });
+    }
+    if (!env.PERSONAL_SPACE) return new Response(null, { status: 404, headers });
     if (request.method === "GET" || request.method === "HEAD") {
         const [script, style] = await Promise.all([inlineHash("script"), inlineHash("style")]);
         const policy = [

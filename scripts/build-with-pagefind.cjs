@@ -1,7 +1,7 @@
 /* This is a script to build the site with Pagefind */
 
 const { execSync } = require('child_process');
-const { existsSync, readFileSync } = require('fs');
+const { existsSync, readFileSync, readdirSync } = require('fs');
 const { join } = require('path');
 
 // Detect the platform
@@ -49,13 +49,20 @@ function getPagefindOutputDir(platform) {
 // The private route is served exclusively by a Pages Function, including on direct visits.
 // Fail before indexing or deploying a static fallback or a public navigation link.
 function checkPrivateRoute(outputDir) {
-    for (const path of ['me', 'me.html', '.private', '.dev.vars']) {
+    for (const path of ['me', 'me.html', '.private', '.dev.vars', 'workers/github-space.js']) {
         if (existsSync(join(outputDir, path))) {
             throw new Error(`Private path found in static output: ${path}`);
         }
     }
+    for (const path of readdirSync(outputDir, { recursive: true })) {
+        if (!/\.(?:m?js|html|map)$/i.test(path)) continue;
+        const text = readFileSync(join(outputDir, path), 'utf8');
+        if (text.includes('https://status.internal/legacy') || text.includes('__Host-space-')) {
+            throw new Error(`Server-side private route bundled into static output: ${path}`);
+        }
+    }
     const home = readFileSync(join(outputDir, 'index.html'), 'utf8');
-    if (/\bhref=["'](?:https:\/\/keylun\.top)?\/me\/?(?:[?#]|["'])/i.test(home)) {
+    if (/\bhref=["'](?:(?:https:\/\/keylun\.top)?\/me\/?(?:[?#]|["'])|(?:https:)?\/\/me\.keylun\.top(?:[/?#]|["']))/i.test(home)) {
         throw new Error('The private route must not be linked from the public homepage.');
     }
 }
