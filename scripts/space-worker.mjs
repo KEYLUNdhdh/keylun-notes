@@ -9,7 +9,8 @@ export const runtime = "2026-06-25";
 export async function bundle(entry = "workers/github-space.js") {
     const result = await fromWrangler("esbuild").build({
         entryPoints: [entry], format: "esm", bundle: true, write: false,
-        external: ["cloudflare:workers"], loader: { ".html": "text", ".svg": "text" },
+        external: ["cloudflare:workers"],
+        loader: { ".html": "text", ".svg": "text", ".css": "text", ".client.js": "text" },
         charset: "utf8",
     });
     return result.outputFiles[0].text;

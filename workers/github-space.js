@@ -1,6 +1,10 @@
 import { DurableObject } from "cloudflare:workers";
 import template from "../src/private/space.html";
 import horizon from "../public/assets/images/horizon.svg";
+import tasks from "./tasks.html";
+import taskStyle from "./tasks.css";
+import taskScript from "./tasks.client.js";
+import { taskApi, taskKey } from "./tasks.js";
 
 const ORIGIN = "https://me.keylun.top";
 const OWNER = 186385901;
@@ -15,7 +19,7 @@ const digest = async s => base64(await crypto.subtle.digest("SHA-256", encoder.e
 const escape = s => s.replaceAll("&", "&amp;").replaceAll('"', "&quot;")
     .replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 
-// Store only an encrypted OAuth client, bounded session digests and a one-way switch.
+// The encrypted client, session digests, cutover flag and sealed tasks have separate keys.
 // These methods are available to the bound Worker, never as public HTTP endpoints.
 export class SpaceAuth extends DurableObject {
     get store() { return this.ctx.storage.kv; }
@@ -43,18 +47,37 @@ export class SpaceAuth extends DurableObject {
         if (!this.retired()) this.store.put("retired", true);
         return true;
     }
+    listTasks(hash) {
+        if (!this.active(hash)) return null;
+        return Array.from(this.store.list({ prefix: taskKey }), ([, row]) => row);
+    }
+    writeTask(hash, id, version, next) {
+        // No await between the version check and the write. A stale device cannot overwrite a newer edit.
+        if (!this.active(hash)) return { status: 401 };
+        const key = taskKey + id;
+        const old = this.store.get(key);
+        if ((old?.version ?? null) !== version) return { status: 409, current: old ?? null };
+        if (!next) {
+            this.store.delete(key);
+            return { status: 204 };
+        }
+        const now = Date.now();
+        const times = { created: old?.created ?? now, updated: now };
+        this.store.put(key, { id, ...next, ...times });
+        return { status: 200, times };
+    }
 }
 
-async function encrypt(key, value) {
+async function encrypt(key, value, additionalData) {
     const iv = crypto.getRandomValues(new Uint8Array(12));
     const k = await crypto.subtle.importKey("raw", bytes(key), "AES-GCM", false, ["encrypt"]);
-    const data = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, k, encoder.encode(JSON.stringify(value)));
+    const data = await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData }, k, encoder.encode(JSON.stringify(value)));
     return base64([...iv, ...new Uint8Array(data)]);
 }
-async function decrypt(key, payload) {
+async function decrypt(key, payload, additionalData) {
     const k = await crypto.subtle.importKey("raw", bytes(key), "AES-GCM", false, ["decrypt"]);
     const data = bytes(payload);
-    const result = await crypto.subtle.decrypt({ name: "AES-GCM", iv: data.slice(0, 12) }, k, data.slice(12));
+    const result = await crypto.subtle.decrypt({ name: "AES-GCM", iv: data.slice(0, 12), additionalData }, k, data.slice(12));
     return JSON.parse(new TextDecoder().decode(result));
 }
 
@@ -93,23 +116,28 @@ const style = template.split("<style>")[1].split("</style>")[0].replace(/\r\n?/g
     .access a:hover,.access button:hover {background:#26589f;text-decoration:none}
     @media(max-width:860px){.access {padding:14px 16px 26px}}
 `;
-const forget = `addEventListener("pagehide",()=>document.body.replaceChildren());addEventListener("pageshow",e=>{if(e.persisted)location.reload()})`;
+const privateStyle = style + taskStyle.replace(/\r\n?/g, "\n");
+const privateScript = taskScript.replace(/\r\n?/g, "\n");
 async function page(body, { status = 200, record, setup = false } = {}) {
+    const css = record ? privateStyle : style;
     const policy = [
         "default-src 'none'", "img-src 'self'", "base-uri 'none'", "frame-ancestors 'none'",
         setup ? "form-action https://github.com" : "form-action 'self'",
-        `style-src 'sha256-${await digest(style)}'`,
-        record ? `script-src 'sha256-${await digest(forget)}'` : "script-src 'none'",
+        `style-src 'sha256-${await digest(css)}'`,
+        record ? `script-src 'sha256-${await digest(privateScript)}'` : "script-src 'none'",
+        record ? "connect-src 'self'" : "connect-src 'none'",
     ].join("; ");
     const html = `<!doctype html><html lang="zh-Hans" translate="no"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>私人空间 · Keylun Notes</title><style>${style}</style></head>
+<title>私人空间 · Keylun Notes</title><style>${css}</style></head>
 <body><main${record ? ' class="open"' : ""}>
 <nav><a href="https://keylun.top/">← Keylun Notes</a>
-${record ? '<form method="post" action="/logout"><button>退出登录</button></form>' : ""}</nav>
-<div class="panel"><div class="scene">${record ? "<span>" + escape(record.year) + "</span>" : ""}
-<h1>${record ? escape(record.title) : "私人空间"}</h1></div>${body}</div></main>
-${record ? "<script>" + forget + "</script>" : ""}</body></html>`;
+${record ? `<div class="switch" role="group" aria-label="私人栏目">
+<a href="#goals" aria-current="page">年度目标</a><a href="#tasks">待办清单<span id="pending" hidden></span></a></div>
+<form method="post" action="/logout"><button>退出登录</button></form>` : ""}</nav>
+<div class="panel" id="goals"><div class="scene">${record ? "<span>" + escape(record.year) + "</span>" : ""}
+<h1>${record ? escape(record.title) : "私人空间"}</h1></div>${body}</div>${record ? tasks : ""}</main>
+${record ? "<script>" + privateScript + "</script>" : ""}</body></html>`;
     return new Response(html, { status, headers: { ...headers, "Content-Type": "text/html; charset=utf-8",
         "Content-Security-Policy": policy } });
 }
@@ -190,6 +218,11 @@ async function handle(req, env) {
     if (url.origin !== ORIGIN) return empty(404);
     const path = url.pathname;
     const session = readCookie(req, "session");
+    if (path === "/api/tasks") {
+        const hash = session && await digest(session);
+        if (!hash || !await auth.active(hash)) return empty(401);
+        return taskApi(req, { auth, hash, key: env.SPACE_KEY, encrypt, decrypt, headers });
+    }
     if (req.method === "POST" && path === "/logout") {
         if (req.headers.get("Origin") !== ORIGIN) return empty(403);
         if (session) await auth.revoke(await digest(session));

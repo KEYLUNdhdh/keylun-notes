@@ -1,0 +1,133 @@
+.open {
+    --tint: light-dark(#eaf1fc, #243a59);
+    --wash: light-dark(#f5f8fc, #101927);
+    --soft: light-dark(#617590, #a2b5d2);
+    --red: light-dark(#b33549, #ffa0ab);
+    --gold: light-dark(#b96a06, #ffc567);
+    --blue: light-dark(#295fae, #346ab7);
+}
+.open [hidden] { display:none !important }
+.open nav { display:grid; grid-template-columns:1fr auto 1fr; height:auto; min-height:44px }
+.open nav form { justify-self:end }
+.open nav button { background:var(--paper); color:var(--muted); border:1px solid var(--line); font-size:14px }
+.switch { display:flex; padding:4px; background:var(--paper); border:1px solid var(--line); border-radius:15px }
+.switch a {
+    display:flex; align-items:center; justify-content:center; gap:7px;
+    padding:7px 19px; border-radius:10px; font-size:15px; text-decoration:none; color:var(--muted);
+}
+.switch a:hover, .open nav button:hover { background:var(--wash) }
+.switch a[aria-current] { background:var(--blue); color:white }
+#pending { min-width:1.65em; padding:1px 5px; text-align:center; border-radius:99px; font:650 12px/1.55 system-ui; background:var(--tint); color:var(--accent) }
+[aria-current] #pending { background:#ffffff30; color:white }
+#tasks {
+    display:grid; grid-template-columns:27% minmax(0,1fr); min-height:480px; padding:14px;
+    border:1px solid var(--line); border-radius:26px; background:var(--paper);
+    box-shadow:0 20px 60px #06112b16;
+}
+#tasks .symbols { position:absolute }
+#tasks svg { display:block; width:20px; height:20px; flex:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; fill:none }
+#tasks button, #tasks input, #tasks textarea { font:inherit; margin:0; color:inherit; min-width:0 }
+#tasks button { width:auto; height:auto; padding:0; background:none; border:0; filter:none }
+#tasks button:disabled { opacity:.65; cursor:wait }
+#tasks button, #tasks label { -webkit-tap-highlight-color:transparent }
+#tasks aside { border-radius:16px; background:var(--wash); min-width:0 }
+.day {
+    display:flex; justify-content:space-between; align-items:baseline; gap:6px; padding:22px 18px;
+    aspect-ratio:1.52; border-radius:16px; color:white; text-shadow:0 2px 6px #0d1e40a6;
+    background:#253966 url("/assets/images/horizon.svg") center / cover;
+}
+.day strong { font-size:clamp(19px,2vw,24px); letter-spacing:.01em }
+.day span { font-size:14px }
+.filters { display:grid; gap:5px; padding:16px 10px }
+#tasks .filters button {
+    display:flex; align-items:center; gap:12px; padding:12px 14px;
+    font-size:15px; font-weight:550; text-align:left; color:var(--muted);
+}
+.filters span { margin-left:auto; font-size:13px; font-variant-numeric:tabular-nums }
+#tasks .filters button:hover { background:var(--paper) }
+#tasks .filters button[aria-pressed=true] { color:var(--accent); background:var(--tint); font-weight:700 }
+.list-pane { padding:14px clamp(20px,3vw,38px) 12px; min-width:0 }
+#tasks header, #tasks footer, .options { display:flex; align-items:center; justify-content:space-between; gap:12px }
+#tasks h2 { margin:0; font-size:23px; line-height:1.4; flex:none; letter-spacing:.025em }
+#tasks .search { display:flex; gap:7px; align-items:center; margin:0; background:var(--wash); padding:0 12px; border-radius:10px; color:var(--soft); min-width:0; max-width:202px }
+#tasks .search svg { height:17px; width:17px }
+#tasks input::placeholder, #tasks textarea::placeholder { color:var(--soft); opacity:1 }
+#tasks .search input { border:0; padding:0; outline:0; color:var(--muted); height:38px; font-size:14px }
+#quick {
+    display:flex; align-items:center; gap:2px; margin:22px 0 0; padding:6px;
+    border:1px solid light-dark(#c9d6e9, #42546d); border-radius:15px; box-shadow:0 3px 9px #0e2d5707;
+}
+#tasks #quick-title { flex:1; height:40px; padding:0 8px; outline:0; border:none }
+#tasks :is(#quick,.search):focus-within { outline:2px solid var(--accent); outline-offset:1px }
+#tasks .primary, #tasks #cancel {
+    display:inline-flex; gap:4px; justify-content:center; align-items:center;
+    border-radius:10px; font-size:15px; font-weight:650; min-height:40px; padding:0 16px;
+}
+#tasks .primary { background:var(--blue); color:white }
+#tasks .primary:hover { filter:brightness(1.1) }
+#tasks .primary svg { width:18px; height:18px; stroke-width:2.1 }
+#tasks .icon { width:40px; height:40px; flex:none; display:grid; place-items:center; color:var(--soft) }
+#tasks .icon:hover, #tasks #cancel:hover { background:var(--tint); color:var(--accent) }
+#tasks #detail { margin-right:5px }
+.feedback { display:flex; align-items:center; gap:10px; min-height:30px; margin:4px 3px; line-height:1.5; color:var(--muted); font-size:14px }
+.feedback.error, #tasks #remove { color:var(--red) }
+#tasks .feedback :is(a,button) { flex:none; text-decoration:underline; color:var(--accent); font-weight:600 }
+#rows { padding:0; margin:0; list-style:none }
+#rows li { display:flex; gap:5px; align-items:flex-start; border-top:1px solid var(--line); padding:10px 0 }
+#tasks .toggle svg { width:23px; height:23px; stroke-width:1.5 }
+#tasks [aria-checked=false] use { display:none }
+#tasks .toggle[aria-checked=false] svg { width:20px; height:20px; border:1.7px solid currentColor; border-radius:50% }
+#tasks [aria-checked=true] { color:var(--accent) }
+#tasks .summary { flex:1; display:block; padding:7px 0; text-align:left; border-radius:3px; overflow-wrap:anywhere }
+.summary strong { display:block; font-weight:600 }
+.summary:hover strong { color:var(--accent) }
+[aria-checked=true]+.summary strong { text-decoration:line-through; color:var(--soft) }
+.preview { display:block; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; color:var(--muted); font-size:14px }
+.summary time { display:block; width:fit-content; margin-top:5px; font-size:13px; color:var(--soft) }
+.summary time.late { color:var(--red) }
+.summary time.now { color:var(--accent); font-weight:600 }
+#tasks .star[aria-pressed=true] { color:var(--gold) }
+#tasks .star[aria-pressed=true] svg { fill:currentColor }
+#empty { text-align:center; color:var(--muted); padding:42px 0 24px; font-size:14px }
+#tasks #empty svg { width:84px; height:72px; color:var(--accent); margin:auto auto 12px }
+#empty strong { display:block; font-size:17px; margin-bottom:4px }
+#editor { width:min(480px,calc(100% - 24px)); padding:0; max-height:94dvh; border:1px solid var(--line); border-radius:21px; color:inherit; background:var(--paper); box-shadow:0 12px 60px #0a1d4350 }
+#editor::backdrop { background:#07193475; backdrop-filter:blur(3px) }
+#edit { padding:clamp(16px,4vw,28px); margin:0 }
+#edit header { margin-bottom:16px }
+#edit label { margin:0 0 14px; font-size:14px; font-weight:600 }
+#tasks #edit :is(input:not([type=checkbox]),textarea) { display:block; margin-top:5px; width:100%; min-height:42px; height:auto; font:400 16px/1.5 system-ui,sans-serif; padding:8px 10px; border-radius:10px; border:1px solid var(--line); background:var(--wash); color:inherit; resize:vertical }
+.options { flex-wrap:wrap; align-items:end }
+#edit .important { display:flex; align-items:center; gap:8px; min-height:42px; cursor:pointer }
+#tasks .important input { height:17px; width:17px; accent-color:var(--blue) }
+#tasks #remove { margin-right:auto; min-height:40px; padding:0 6px }
+#tasks footer { justify-content:flex-end; gap:6px }
+#edit .feedback { min-height:0; margin:0 0 12px }
+@media(max-width:800px) {
+    .open nav { grid-template-columns:1fr auto; gap:12px }
+    .switch { grid-area:2/1/3/3; justify-self:center; width:min(100%,420px) }
+    .switch a { flex:1; padding:7px 3px }
+    #tasks { display:block; min-height:0; padding:10px; border-radius:21px }
+    #tasks aside { background:none }
+    .day { aspect-ratio:auto; justify-content:flex-start; gap:14px; padding:16px 18px 26px; background-position:center 60% }
+    .filters { display:flex; gap:2px; padding:10px 0 4px }
+    #tasks .filters button { padding:8px 2px; justify-content:center; flex:auto; gap:5px; font-size:14px }
+    #tasks .filters svg { height:16px; width:16px }
+    .filters span { margin:0; font-size:12px }
+    .list-pane { padding:14px 7px }
+    #tasks h2 { font-size:20px }
+    #tasks .search { max-width:185px }
+    #tasks .search input { font-size:16px; height:35px }
+    #quick { margin-top:15px }
+    #tasks .primary { padding:0 12px }
+    #rows li { gap:2px; margin:0 -6px }
+    #empty { padding-top:26px }
+}
+@media(max-width:460px) {
+    #tasks .filters svg, #quick .primary svg { display:none }
+    #tasks .search { max-width:158px }
+    #tasks #detail { margin:0 }
+    #tasks #quick-title { padding:0 4px }
+    .options { gap:0 6px }
+    #edit .important { font-size:13px }
+}

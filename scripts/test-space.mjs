@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import build from "./build-with-pagefind.cjs";
 import { fromWrangler, bundle, runtime } from "./space-worker.mjs";
+import { testTasks } from "./test-tasks.mjs";
 const { Miniflare } = fromWrangler("miniflare");
 const owner = 186385901;
 const origin = "https://me.keylun.top";
@@ -125,6 +126,8 @@ for (const corrupt of [true, false]) {
         assert.equal((await request("/setup")).headers.get("location"), "/");
         const anon = await (await request("/", "__Host-space-session=bogus")).text();
         assert(anon.includes("/login") && !/demo-secret|<dl>|Private fixture|<script>/.test(anon));
+        assert(!anon.includes('id="tasks"'));
+        assert.equal((await request("/api/tasks")).status, 401);
         const start = await request("/login");
         const url = new URL(start.headers.get("location"));
         assert.equal(url.origin + url.pathname, "https://github.com/login/oauth/authorize");
@@ -164,8 +167,20 @@ for (const corrupt of [true, false]) {
         assert.equal((await service.fetch(status)).status, 410);
         assert.equal((await old()).headers.get("location"), origin + "/");
         assert.equal((await old("POST")).status, 410);
+        assert(content.includes('id="tasks"') && content.includes('id="goals"'));
+        assert(opened.headers.get("content-security-policy").includes("connect-src 'self'"));
+        const newSession = async () => getCookie(await request(callback, flow), "session");
+        const other = await newSession();
+        await testTasks({ mf, origin, session, other });
+        if (process.argv.includes("--ui")) {
+            const { checkTaskUI } = await import("./check-task-ui.mjs");
+            await checkTaskUI({ mf, origin, session, other });
+        }
         assert.equal((await request("/logout", session, "POST", "https://other.test")).status, 403);
         assert.equal((await request("/logout", session, "POST")).status, 303);
+        assert.equal((await request("/api/tasks", session)).status, 401);
+        assert.equal((await request("/api/tasks", session, "POST")).status, 401);
+        assert.equal((await request("/api/tasks", other)).status, 200);
         assert(!(await (await request("/", session)).text()).includes("Private fixture"));
         assert.equal((await service.fetch(status)).status, 410);
         console.log("Passed owner checks, OAuth state, PKCE, rendering, cutover, logout and revoked cookie replay.");
